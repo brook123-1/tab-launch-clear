@@ -1,0 +1,34 @@
+✔ 2.1 migration retains source evidence, rejects unsafe links and preserves workspace metadata (3.197925ms)
+✔ future schemas are rejected without writes (0.437147ms)
+✔ assign by physical ID and inherit opener, replace and remove membership (1.918913ms)
+✔ Park saves BEFORE remove, protects pinned tabs and other workspace even with identical URL (2.174978ms)
+✔ failed snapshot write closes nothing (1.529974ms)
+✔ preview changes abort before snapshot or close (0.429525ms)
+✔ partial close retains full snapshot and exposes retry information (0.657699ms)
+✔ Resume reuses eligible unassigned tabs, never steals other workspace, is idempotent (0.947814ms)
+✔ failed restore can be retried without reopening successes (0.672791ms)
+✔ concurrent pages assign without lost membership (0.619811ms)
+✔ backups v2/v3 merge valid data with current records winning, never imports live IDs (0.649646ms)
+✔ 500+ tabs refuse Park without silently truncating the snapshot (7.54607ms)
+✔ invalid workspace and unsafe protocols cannot create browser contexts (0.274352ms)
+✔ restart recovers unique URL ownership and leaves ambiguous URLs unassigned (0.384378ms)
+✔ ownership survives worker suspension and an extension reload through URL hints (0.35943ms)
+✔ named session restore shares reuse and workspace isolation rules with Resume (0.444057ms)
+✔ park including pinned tabs preserves pin information for restore (0.499821ms)
+✔ a navigation pending during Park preview is detected before closing (0.446371ms)
+✔ all scripts initialise migrated dashboard without runtime errors (25.660796ms)
+✔ workspace view isolates tabs; All and Inbox are available; Park/Resume UI calls work (10.648121ms)
+✔ recall reaches tabs, shortcuts, archived links, sessions, parked snapshots and queried local history (9.566491ms)
+✔ untrusted titles, IDs, notes and URLs cannot inject markup into templates (3.840822ms)
+✔ cleanup functions cannot close another workspace at the same hostname (5.17059ms)
+✔ Chinese and Japanese context dialogs use translated labels (5.880297ms)
+✔ named session UI restores without duplicating an unassigned page (4.414043ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.051941
+Syntax, manifests, local assets, source parity and all tests passed.

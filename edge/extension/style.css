@@ -1,0 +1,2334 @@
+/* ============================================================
+   Tab Mission Control — Dashboard Styles
+   Extracted directly from mockup.html — do not modify unless
+   also updating the mockup. This is the approved design.
+   ============================================================ */
+
+:root {
+  --ink: #1a1613;
+  --paper: rgb(248, 248, 244);
+  --warm-gray: #e8e2da;
+  --muted: #9a918a;
+  --accent-amber: #c8713a;
+  --accent-sage: #5a7a62;
+  --accent-slate: #5a6b7a;
+  --accent-rose: #b35a5a;
+  --status-active: #3d7a4a;
+  --status-cooling: #b8892e;
+  --status-abandoned: #b35a5a;
+  --card-bg: #fffdf9;
+  --shadow: rgba(26, 22, 19, 0.06);
+}
+
+:root[data-theme="dark"] {
+  --ink: #edf5ff;
+  --paper: #07182c;
+  --warm-gray: #25415d;
+  --muted: #9eb2c9;
+  --accent-amber: #e6a36f;
+  --accent-sage: #85b89a;
+  --accent-slate: #9fb8d2;
+  --accent-rose: #e68e98;
+  --status-active: #75bb8a;
+  --status-cooling: #d6ae64;
+  --status-abandoned: #df828d;
+  --card-bg: #0d2540;
+  --shadow: rgba(0, 0, 0, 0.28);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle paper texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 32px 80px;
+}
+
+/* When the saved-for-later sidebar is open, expand the container
+   so the tab grid still has room for 2-3 columns */
+.container.has-deferred-column {
+  max-width: 1300px;
+}
+
+/* ---- Header ---- */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 48px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--warm-gray);
+}
+
+.header-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.language-switcher {
+  display: inline-flex;
+  overflow: hidden;
+  margin-top: 2px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 999px;
+  background: var(--card-bg);
+}
+
+.language-switcher button {
+  min-width: 32px;
+  min-height: 28px;
+  border: 0;
+  border-right: 1px solid var(--warm-gray);
+  padding: 0 8px;
+  color: var(--muted);
+  background: transparent;
+  font: 500 10px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.language-switcher button:last-child {
+  border-right: 0;
+}
+
+.language-switcher button:hover {
+  color: var(--ink);
+}
+
+.language-switcher button.is-active {
+  color: var(--card-bg);
+  background: var(--accent-slate);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 6px 9px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--card-bg);
+  font: 500 11px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.theme-toggle:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-amber);
+  color: var(--ink);
+}
+
+.theme-toggle-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* ---- Workspaces: separate contexts without leaving the new-tab page ---- */
+.workspace-switcher {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -30px 0 22px;
+}
+
+.workspace-label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.workspace-switcher select,
+.workspace-new,
+.workspace-capture,
+.workspace-backup,
+.workspace-restore,
+.workspace-form input,
+.workspace-form button {
+  min-height: 30px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--card-bg);
+  font: 500 12px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+}
+
+.workspace-switcher select {
+  max-width: 180px;
+  padding: 0 26px 0 9px;
+  cursor: pointer;
+}
+
+.workspace-new,
+.workspace-capture,
+.workspace-backup,
+.workspace-restore,
+.workspace-form button {
+  padding: 0 9px;
+  color: var(--accent-slate);
+  cursor: pointer;
+}
+
+.workspace-new:hover,
+.workspace-capture:hover,
+.workspace-backup:hover,
+.workspace-restore:hover,
+.workspace-form button:hover {
+  border-color: var(--accent-slate);
+}
+
+.workspace-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.workspace-form input {
+  width: 150px;
+  padding: 0 9px;
+}
+
+.workspace-capture { color: var(--accent-amber); }
+.workspace-backup { color: var(--accent-sage); }
+.workspace-restore { color: var(--accent-slate); }
+
+.header-left h1 {
+  font-family: Georgia, 'Noto Serif CJK SC', serif;
+  font-weight: 300;
+  font-size: 28px;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.header-left .date {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.beijing-clock {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.beijing-clock time {
+  color: var(--ink);
+  font-family: Georgia, 'Noto Serif CJK SC', serif;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4px;
+  line-height: 1;
+}
+
+/* ---- Global search: the primary entry point to the workspace ---- */
+.global-search {
+  position: relative;
+  z-index: 5;
+  margin: -16px 0 38px;
+  padding: 14px 16px 16px;
+  border: 1px solid rgba(200, 113, 58, 0.25);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(200, 113, 58, 0.1), rgba(90, 122, 98, 0.05) 56%, transparent);
+  box-shadow: 0 12px 32px var(--shadow);
+}
+
+.global-search-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.global-search-heading > div {
+  display: grid;
+  gap: 2px;
+}
+
+.global-search-kicker {
+  color: var(--accent-amber);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+.global-search-caption,
+.global-search-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.global-search-hint {
+  padding-top: 1px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.global-search-hint strong {
+  color: var(--accent-amber);
+  font-size: 13px;
+}
+
+.global-search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid rgba(200, 113, 58, 0.32);
+  border-radius: 10px;
+  background: var(--card-bg);
+  box-shadow: 0 4px 14px var(--shadow);
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.global-search-field:focus-within {
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 0 3px rgba(200, 113, 58, 0.13), 0 10px 28px var(--shadow);
+}
+
+.global-search-icon {
+  color: var(--accent-amber);
+  font-size: 25px;
+  font-family: Georgia, serif;
+  line-height: 1;
+  transform: rotate(-20deg);
+}
+
+.global-search-field input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  background: transparent;
+  font: 400 15px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+}
+
+.global-search-field input::placeholder {
+  color: var(--muted);
+}
+
+.global-search-field kbd {
+  padding: 4px 7px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 5px;
+  color: var(--muted);
+  background: var(--paper);
+  font: 500 10px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.global-search-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  max-height: min(480px, calc(100vh - 180px));
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 10px;
+  background: var(--card-bg);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.2);
+}
+
+.global-search-group + .global-search-group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--warm-gray);
+}
+
+.global-search-group-title {
+  padding: 5px 8px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.global-search-result {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--ink);
+  background: transparent;
+  font-family: 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.global-search-result:hover,
+.global-search-result.is-selected {
+  background: rgba(200, 113, 58, 0.1);
+}
+
+.global-search-result-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--accent-amber);
+  background: rgba(200, 113, 58, 0.1);
+  font-size: 13px;
+}
+
+.global-search-result-title,
+.global-search-result-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.global-search-result-title {
+  font-size: 13px;
+}
+
+.global-search-result-meta {
+  max-width: 260px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.global-search-empty {
+  padding: 18px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---- Quick access: a personal launchpad above the tab dashboard ---- */
+.quick-access {
+  margin: -16px 0 36px;
+}
+
+.quick-access-header {
+  margin-bottom: 14px;
+}
+
+.quick-access-add,
+.quick-access-import,
+.quick-access-export,
+.quick-access-save,
+.quick-access-cancel,
+.quick-access-edit {
+  font: 500 12px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.quick-access-add {
+  color: var(--accent-amber);
+  border: 1px solid rgba(200, 113, 58, 0.28);
+  background: rgba(200, 113, 58, 0.04);
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+.quick-access-export {
+  color: var(--accent-sage);
+  border: 1px solid rgba(90, 122, 98, 0.35);
+  background: rgba(90, 122, 98, 0.06);
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+.quick-access-import {
+  color: var(--accent-slate);
+  border: 1px solid rgba(90, 107, 122, 0.4);
+  background: rgba(90, 107, 122, 0.07);
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+.quick-access-add:hover,
+.quick-access-import:hover,
+.quick-access-export:hover,
+.quick-access-save:hover,
+.quick-access-cancel:hover {
+  transform: translateY(-1px);
+}
+
+.quick-access-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+  gap: 12px;
+}
+
+.quick-access-item {
+  position: relative;
+  min-width: 0;
+  border-radius: 9px;
+  transition: background 0.15s, transform 0.15s, outline-color 0.15s;
+}
+
+.quick-access-item:hover {
+  background: var(--card-bg);
+}
+
+.quick-access-item.dragging {
+  opacity: 0.45;
+}
+
+.quick-access-item.drag-over {
+  outline: 2px solid rgba(200, 113, 58, 0.45);
+  outline-offset: 2px;
+}
+
+.quick-access-link {
+  min-height: 102px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 6px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.quick-access-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--warm-gray);
+  overflow: hidden;
+  font: 500 17px Georgia, 'Noto Serif CJK SC', serif;
+  color: var(--accent-amber);
+}
+
+.quick-access-icon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.quick-access-icon:has(img) .quick-access-initial {
+  display: none;
+}
+
+.quick-access-name {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.quick-access-tags {
+  display: flex;
+  max-width: 100%;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.quick-access-tags span,
+.deferred-tags span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 999px;
+  color: var(--accent-slate);
+  background: rgba(90, 107, 122, 0.1);
+  font-size: 9px;
+  line-height: 16px;
+  padding: 0 6px;
+}
+
+.quick-access-actions {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  display: flex;
+  gap: 3px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.quick-access-edit,
+.quick-access-remove {
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--warm-gray);
+  border-radius: 50%;
+  color: var(--muted);
+  background: var(--card-bg);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.quick-access-item:hover .quick-access-actions,
+.quick-access-actions:focus-within {
+  opacity: 1;
+}
+
+.quick-access-edit:hover {
+  color: var(--accent-amber);
+  border-color: rgba(200, 113, 58, 0.45);
+}
+
+.quick-access-remove:hover {
+  color: var(--accent-rose);
+  border-color: rgba(179, 90, 90, 0.35);
+}
+
+.quick-access-empty {
+  min-height: 76px;
+  grid-column: 1 / -1;
+  border: 1px dashed var(--warm-gray);
+  border-radius: 8px;
+  color: var(--muted);
+  background: var(--card-bg);
+  font: 13px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.quick-access-empty:hover {
+  border-color: rgba(200, 113, 58, 0.4);
+  color: var(--accent-amber);
+}
+
+.quick-access-form {
+  grid-template-columns: minmax(140px, 0.7fr) minmax(220px, 1.5fr) auto;
+  gap: 10px;
+  align-items: end;
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 8px;
+  background: var(--card-bg);
+}
+
+.quick-access-form-title {
+  grid-column: 1 / -1;
+  color: var(--ink);
+  font: 400 16px Georgia, 'Noto Serif CJK SC', serif;
+}
+
+.quick-access-form label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.quick-access-full-field {
+  grid-column: 1 / -1;
+}
+
+.quick-access-form input {
+  min-width: 0;
+  border: 1px solid var(--warm-gray);
+  border-radius: 5px;
+  padding: 8px 9px;
+  background: var(--card-bg);
+  color: var(--ink);
+  font: 13px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+}
+
+.quick-access-form textarea {
+  min-width: 0;
+  min-height: 58px;
+  resize: vertical;
+  border: 1px solid var(--warm-gray);
+  border-radius: 5px;
+  padding: 8px 9px;
+  background: var(--card-bg);
+  color: var(--ink);
+  font: 13px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+}
+
+.quick-access-form input:focus {
+  outline: 2px solid rgba(200, 113, 58, 0.2);
+  border-color: rgba(200, 113, 58, 0.5);
+}
+
+.quick-access-form textarea:focus {
+  outline: 2px solid rgba(200, 113, 58, 0.2);
+  border-color: rgba(200, 113, 58, 0.5);
+}
+
+.quick-access-form-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.quick-access-cancel {
+  padding: 8px 10px;
+  color: var(--muted);
+  border: 1px solid var(--warm-gray);
+  background: var(--card-bg);
+}
+
+.quick-access-save {
+  padding: 8px 10px;
+  color: white;
+  border: 1px solid var(--accent-amber);
+  background: var(--accent-amber);
+  white-space: nowrap;
+}
+
+/* ---- Sessions: reusable snapshots of a workspace's browser state ---- */
+.session-library {
+  margin: 0 0 38px;
+  padding: 16px;
+  border: 1px solid rgba(90, 122, 98, 0.22);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(90, 122, 98, 0.08), transparent 58%);
+}
+
+.session-library-header {
+  margin-bottom: 4px;
+}
+
+.session-capture,
+.session-open,
+.session-delete,
+.session-form button {
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 6px;
+  background: var(--card-bg);
+  color: var(--ink);
+  font: 500 12px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.session-capture,
+.session-open,
+.session-form button[type="submit"] {
+  border-color: rgba(90, 122, 98, 0.42);
+  color: var(--accent-sage);
+}
+
+.session-delete {
+  color: var(--muted);
+}
+
+.session-capture:hover,
+.session-open:hover,
+.session-delete:hover,
+.session-form button:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-sage);
+}
+
+.session-library-description {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.session-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.session-item,
+.session-empty {
+  min-width: 0;
+  border: 1px solid var(--warm-gray);
+  border-radius: 8px;
+  background: var(--card-bg);
+}
+
+.session-item {
+  padding: 12px;
+}
+
+.session-item-title {
+  overflow: hidden;
+  color: var(--ink);
+  font: 400 16px Georgia, 'Noto Serif CJK SC', serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-item-meta,
+.session-item-domains {
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-item-domains {
+  color: var(--accent-slate);
+}
+
+.session-item-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.session-empty {
+  padding: 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.session-form {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--warm-gray);
+}
+
+.session-form label {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.session-form input {
+  min-height: 34px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 6px;
+  padding: 0 9px;
+  color: var(--ink);
+  background: var(--card-bg);
+  font: 13px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+}
+
+.session-form input:focus {
+  outline: 2px solid rgba(90, 122, 98, 0.18);
+  border-color: rgba(90, 122, 98, 0.52);
+}
+
+.session-form-actions {
+  display: flex;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .header-actions {
+    gap: 8px;
+  }
+
+  .language-switcher button {
+    min-width: 28px;
+    padding: 0 5px;
+  }
+
+  .theme-toggle-label,
+  .beijing-clock > span {
+    display: none;
+  }
+
+  .global-search {
+    padding: 12px;
+    margin-bottom: 30px;
+  }
+
+  .global-search-hint {
+    display: none;
+  }
+
+  .session-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .session-form-actions {
+    justify-content: flex-end;
+  }
+
+  .global-search-field kbd,
+  .global-search-result-meta {
+    display: none;
+  }
+
+  .quick-access-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Tab cleanup banner ---- */
+.tab-cleanup-banner {
+  background: linear-gradient(135deg, rgba(200, 113, 58, 0.04), rgba(200, 113, 58, 0.09));
+  border: 1px solid rgba(200, 113, 58, 0.18);
+  border-radius: 8px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.tab-cleanup-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.tab-cleanup-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(200, 113, 58, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tab-cleanup-icon svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent-amber);
+}
+
+.tab-cleanup-text {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.tab-cleanup-text strong {
+  font-weight: 600;
+}
+
+.tab-cleanup-btn {
+  font-family: 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 20px;
+  border-radius: 6px;
+  border: none;
+  background: var(--accent-amber);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.tab-cleanup-btn:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+/* ---- Nudge banner ---- */
+.nudge-banner {
+  background: linear-gradient(135deg, rgba(179, 90, 90, 0.04), rgba(179, 90, 90, 0.08));
+  border: 1px solid rgba(179, 90, 90, 0.15);
+  border-radius: 8px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.nudge-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(179, 90, 90, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nudge-icon svg {
+  width: 18px;
+  height: 18px;
+  color: var(--status-abandoned);
+}
+
+.nudge-text {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.nudge-text strong {
+  font-weight: 600;
+}
+
+/* ---- Section Headers ---- */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  margin-top: 8px;
+}
+
+.section-header h2 {
+  font-family: Georgia, 'Noto Serif CJK SC', serif;
+  font-weight: 400;
+  font-size: 18px;
+  font-style: italic;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: var(--warm-gray);
+}
+
+.section-count {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+/* ---- Mission Cards ---- */
+.missions {
+  columns: 280px;
+  column-gap: 12px;
+  margin-bottom: 40px;
+}
+
+.mission-card {
+  background: var(--card-bg);
+  border: 1px solid var(--warm-gray);
+  border-radius: 8px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  break-inside: avoid;       /* don't split a card across columns */
+  margin-bottom: 12px;       /* vertical spacing (replaces grid gap) */
+}
+
+/* Colored top border instead of side bar for grid cards */
+.mission-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--warm-gray);
+}
+
+.mission-card.has-active-bar::before { background: var(--status-active); }
+.mission-card.has-amber-bar::before { background: var(--accent-amber); }
+.mission-card.has-neutral-bar::before { background: var(--warm-gray); }
+
+.mission-card:hover {
+  box-shadow: 0 4px 20px var(--shadow);
+  transform: translateY(-1px);
+}
+
+/* Closing animation — card scales down and fades out */
+.mission-card.closing {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.mission-card.collapsed {
+  display: none !important;
+}
+
+/* Old side status bar — hidden, replaced by top border via ::before */
+.status-bar {
+  display: none;
+}
+
+.mission-content {
+  min-width: 0;
+}
+
+/* Hide the right-side meta (page count) — info is already in the badge */
+.mission-meta {
+  display: none;
+}
+
+.mission-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.mission-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+  letter-spacing: -0.2px;
+}
+
+.mission-tag {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.mission-tag.active {
+  color: var(--status-active);
+  background: rgba(61, 122, 74, 0.08);
+}
+
+.mission-tag.cooling {
+  color: var(--status-cooling);
+  background: rgba(184, 137, 46, 0.08);
+}
+
+.mission-tag.abandoned {
+  color: var(--status-abandoned);
+  background: rgba(179, 90, 90, 0.08);
+}
+
+/* Tab indicator badge — shows how many Chrome tabs are still open for this mission */
+.open-tabs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--accent-amber);
+  background: rgba(200, 113, 58, 0.08);
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.open-tabs-badge svg {
+  width: 10px;
+  height: 10px;
+}
+
+.mission-summary {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.mission-pages {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ---- Tab row — each tab is a full-width row with favicon, title, and actions ---- */
+.page-chip {
+  font-size: 13px;
+  color: var(--ink);
+  background: transparent;
+  padding: 8px 4px;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid rgba(154, 145, 138, 0.1);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.4;
+}
+
+.page-chip:last-child,
+.page-chip-overflow {
+  border-bottom: none;
+}
+
+/* Favicon */
+.chip-favicon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 2px;
+}
+
+/* Title text — wraps naturally, no truncation */
+.chip-text {
+  flex: 1;
+  min-width: 0;
+  /* Show up to 2 lines, then ellipsis */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Duplicate badge */
+.chip-dupe-badge {
+  color: var(--accent-amber);
+  font-weight: 600;
+}
+
+/* Duplicate border highlight */
+.chip-has-dupes {
+  border-color: rgba(200, 113, 58, 0.25);
+}
+
+/* Action buttons grouped on the right */
+.chip-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* ---- Chip action buttons (save + close) ---- */
+.chip-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  opacity: 0.35;
+  transition: opacity 0.15s, color 0.15s, background 0.15s;
+  flex-shrink: 0;
+}
+
+.chip-action svg {
+  width: 15px;
+  height: 15px;
+}
+
+.chip-action:hover {
+  opacity: 1;
+  background: rgba(154, 145, 138, 0.1);
+}
+
+.chip-save:hover {
+  color: var(--accent-sage);
+  background: rgba(90, 122, 98, 0.08);
+}
+
+.chip-close:hover {
+  color: var(--status-abandoned);
+  background: rgba(179, 90, 90, 0.08);
+}
+
+.page-chip.clickable {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.page-chip.clickable:hover {
+  background: rgba(200, 113, 58, 0.04);
+}
+
+/* "+N more" overflow chip */
+.page-chip-overflow {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 6px 4px;
+}
+
+/* mission-meta hidden — see above */
+
+.mission-time {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.mission-page-count {
+  font-size: 20px;
+  font-family: Georgia, 'Noto Serif CJK SC', serif;
+  font-weight: 300;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.mission-page-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ---- Actions row ---- */
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.action-btn {
+  font-size: 11px;
+  font-family: 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  font-weight: 500;
+  padding: 5px 14px;
+  border-radius: 4px;
+  border: 1px solid var(--warm-gray);
+  background: var(--card-bg);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.action-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.action-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.action-btn.primary {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.action-btn.primary:hover {
+  opacity: 0.85;
+}
+
+.action-btn.close-tabs {
+  border-color: rgba(200, 113, 58, 0.3);
+  color: var(--accent-amber);
+  background: rgba(200, 113, 58, 0.04);
+}
+
+.action-btn.close-tabs:hover {
+  background: rgba(200, 113, 58, 0.1);
+  border-color: var(--accent-amber);
+}
+
+.action-btn.save-tabs {
+  border-color: rgba(90, 122, 98, 0.3);
+  color: var(--accent-sage);
+  background: rgba(90, 122, 98, 0.04);
+}
+
+.action-btn.save-tabs:hover {
+  background: rgba(90, 122, 98, 0.1);
+  border-color: var(--accent-sage);
+}
+
+.action-btn.danger {
+  color: var(--status-abandoned);
+}
+
+.action-btn.danger:hover {
+  border-color: var(--status-abandoned);
+  color: var(--status-abandoned);
+}
+
+/* ---- Toast notification ---- */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 12px 24px;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  z-index: 100;
+  opacity: 0;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast svg {
+  width: 16px;
+  height: 16px;
+  color: var(--status-active);
+}
+
+/* ---- Footer ---- */
+footer {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--warm-gray);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-stats {
+  display: flex;
+  gap: 32px;
+}
+
+.stat {
+  text-align: center;
+}
+
+.stat-num {
+  font-family: Georgia, 'Noto Serif CJK SC', serif;
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--ink);
+  line-height: 1;
+  transition: all 0.3s;
+}
+
+.stat-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.last-refresh {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.refresh-btn {
+  font-family: 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent-amber);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---- Animations ---- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+header { animation: fadeUp 0.5s ease both; }
+.tab-cleanup-banner { animation: fadeUp 0.5s ease 0.1s both; }
+.nudge-banner { animation: fadeUp 0.5s ease 0.15s both; }
+.active-section .section-header { animation: fadeUp 0.5s ease 0.2s both; }
+.active-section .missions .mission-card:nth-child(1) { animation: fadeUp 0.4s ease 0.25s both; }
+.active-section .missions .mission-card:nth-child(2) { animation: fadeUp 0.4s ease 0.3s both; }
+.active-section .missions .mission-card:nth-child(3) { animation: fadeUp 0.4s ease 0.35s both; }
+.active-section .missions .mission-card:nth-child(4) { animation: fadeUp 0.4s ease 0.4s both; }
+.abandoned-section .section-header { animation: fadeUp 0.5s ease 0.45s both; }
+.abandoned-section .missions .mission-card:nth-child(1) { animation: fadeUp 0.4s ease 0.5s both; }
+.abandoned-section .missions .mission-card:nth-child(2) { animation: fadeUp 0.4s ease 0.55s both; }
+.abandoned-section .missions .mission-card:nth-child(3) { animation: fadeUp 0.4s ease 0.6s both; }
+footer { animation: fadeUp 0.5s ease 0.65s both; }
+
+.deferred-list .deferred-item:nth-child(1) { animation-delay: 0.05s; }
+.deferred-list .deferred-item:nth-child(2) { animation-delay: 0.1s; }
+.deferred-list .deferred-item:nth-child(3) { animation-delay: 0.15s; }
+.deferred-list .deferred-item:nth-child(4) { animation-delay: 0.2s; }
+.deferred-list .deferred-item:nth-child(5) { animation-delay: 0.25s; }
+.deferred-column .section-header { animation: fadeUp 0.5s ease 0.1s both; }
+
+
+/* ================================================================
+   STATIC DEFAULT VIEW — new elements added for "AI on demand"
+   ================================================================ */
+
+/* ---- Neutral status bar (domain-grouped cards, no AI color) ---- */
+.status-bar.neutral {
+  background: var(--warm-gray);
+}
+
+/* ---- "Domain" tag on static domain cards ---- */
+.mission-tag.neutral {
+  color: var(--muted);
+  background: rgba(154, 145, 138, 0.1);
+}
+
+/* ================================================================
+   MISSIONS EMPTY STATE
+   Shown when all mission cards have been closed.
+   A calm, satisfying "you did it" moment.
+   ================================================================ */
+
+.missions-empty-state {
+  /* Takes the full width — spans all columns */
+  column-span: all;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  padding: 56px 24px;
+  text-align: center;
+
+  animation: fadeUp 0.5s ease both;
+}
+
+/* CSS-drawn checkmark in a glowing circle */
+.empty-checkmark {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(90, 122, 98, 0.1);
+  border: 1.5px solid rgba(90, 122, 98, 0.3);
+
+  /* Soft sage glow */
+  box-shadow: 0 0 0 8px rgba(90, 122, 98, 0.05),
+              0 0 0 16px rgba(90, 122, 98, 0.03);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* Pop in with a gentle scale animation */
+  animation: checkPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+
+.empty-checkmark svg {
+  width: 26px;
+  height: 26px;
+  color: var(--accent-sage);
+  stroke-width: 2.5;
+}
+
+@keyframes checkPop {
+  from { transform: scale(0.6); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+.empty-title {
+  font-family: Georgia, 'Noto Serif CJK SC', serif;
+  font-size: 20px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink);
+  letter-spacing: -0.3px;
+}
+
+.empty-subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0.3px;
+}
+
+
+/* ================================================================
+   UPDATE BANNER
+   Appears at the very top of the page when a new version is available.
+   Intentionally thin and unobtrusive — it's informational, not urgent.
+   The warm sage green palette feels calm and positive ("new thing!"),
+   contrasting with the amber/rose warning tones used elsewhere.
+   ================================================================ */
+
+.update-banner {
+  /* Thin bar — sits above the header, below the container's top padding */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  /* Sage green tint — matches accent-sage but very light */
+  background: linear-gradient(135deg, rgba(90, 122, 98, 0.05), rgba(90, 122, 98, 0.10));
+  border: 1px solid rgba(90, 122, 98, 0.22);
+  border-radius: 8px;
+  padding: 10px 16px;
+
+  /* Push the header down slightly */
+  margin-bottom: 24px;
+
+  /* Slide in from above when it appears */
+  animation: bannerSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes bannerSlideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Left cluster: icon + text */
+.update-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0; /* prevents text overflow from breaking layout */
+}
+
+.update-banner-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-sage);
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.update-banner-text {
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 400;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+/* Right cluster: action button + dismiss X */
+.update-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* "Update now" button — small, filled, sage green */
+.update-banner-btn {
+  font-family: 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  background: var(--accent-sage);
+  border: none;
+  border-radius: 5px;
+  padding: 5px 12px;
+  cursor: pointer;
+  letter-spacing: 0.2px;
+  transition: background 0.2s, opacity 0.2s;
+  white-space: nowrap;
+}
+
+.update-banner-btn:hover {
+  background: #4a6952; /* slightly darker sage */
+}
+
+.update-banner-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Dismiss X button — minimal, icon-only */
+.update-banner-dismiss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 4px;
+  color: var(--muted);
+  transition: background 0.15s, color 0.15s;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.update-banner-dismiss:hover {
+  background: rgba(26, 22, 19, 0.06);
+  color: var(--ink);
+}
+
+.update-banner-dismiss svg {
+  width: 14px;
+  height: 14px;
+}
+
+
+/* ================================================================
+   SAVED FOR LATER — Checklist Column + Archive
+   ================================================================ */
+
+/* ---- Two-column layout ---- */
+.dashboard-columns {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+/* Open tabs column keeps the grid layout */
+.dashboard-columns .active-section {
+  flex: 1;
+  min-width: 600px;
+}
+
+/* Saved for later column — fixed width on the right, scrolls independently */
+.deferred-column {
+  width: 280px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 32px;
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+
+/* On narrow screens, stack vertically */
+@media (max-width: 800px) {
+  .dashboard-columns {
+    flex-direction: column;
+  }
+  .deferred-column {
+    width: 100%;
+    position: static;
+  }
+}
+
+/* ---- Checklist items ---- */
+.deferred-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(154, 145, 138, 0.12);
+  animation: fadeUp 0.3s ease both;
+}
+
+.deferred-item:last-child {
+  border-bottom: none;
+}
+
+/* Custom checkbox */
+.deferred-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--warm-gray);
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.deferred-checkbox:hover {
+  border-color: var(--accent-sage);
+}
+
+.deferred-checkbox:checked {
+  background: var(--accent-sage);
+  border-color: var(--accent-sage);
+}
+
+/* Checkmark inside the checkbox */
+.deferred-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Item content (title, domain, time) */
+.deferred-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.deferred-title {
+  font-size: 13px;
+  color: var(--ink);
+  text-decoration: none;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.deferred-title:hover {
+  color: var(--accent-amber);
+}
+
+.deferred-meta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  display: flex;
+  gap: 8px;
+}
+
+.deferred-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 5px;
+}
+
+.deferred-note {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+/* Checked-off item — strikethrough + faded */
+.deferred-item.checked .deferred-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.deferred-item.checked .deferred-meta {
+  opacity: 0.5;
+}
+
+/* Edit and dismiss buttons */
+.deferred-edit,
+.deferred-dismiss {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 2px;
+  opacity: 0.3;
+  transition: opacity 0.15s, color 0.15s;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.deferred-edit {
+  font: 15px Georgia, serif;
+}
+
+.deferred-dismiss svg {
+  width: 14px;
+  height: 14px;
+}
+
+.deferred-dismiss:hover {
+  opacity: 1;
+  color: var(--status-abandoned);
+}
+
+.deferred-edit:hover {
+  opacity: 1;
+  color: var(--accent-amber);
+}
+
+/* Slide-out animation for items being removed */
+.deferred-item.removing {
+  opacity: 0;
+  transform: translateX(20px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* ---- Empty state ---- */
+.deferred-empty {
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+  padding: 24px 0;
+  text-align: center;
+}
+
+.deferred-editor {
+  gap: 9px;
+  margin: 10px 0 4px;
+  padding: 11px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 7px;
+  background: var(--card-bg);
+}
+
+.deferred-editor p {
+  overflow: hidden;
+  color: var(--ink);
+  font: 400 14px Georgia, 'Noto Serif CJK SC', serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deferred-editor label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.deferred-editor input,
+.deferred-editor textarea {
+  width: 100%;
+  border: 1px solid var(--warm-gray);
+  border-radius: 5px;
+  padding: 7px 8px;
+  color: var(--ink);
+  background: var(--card-bg);
+  font: 12px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+}
+
+.deferred-editor textarea {
+  min-height: 54px;
+  resize: vertical;
+}
+
+.deferred-editor > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.deferred-editor button {
+  border: 1px solid var(--warm-gray);
+  border-radius: 5px;
+  padding: 6px 8px;
+  color: var(--muted);
+  background: var(--card-bg);
+  font: 500 11px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.deferred-editor button[type="submit"] {
+  border-color: var(--accent-sage);
+  color: white;
+  background: var(--accent-sage);
+}
+
+/* ---- Archive section ---- */
+.deferred-archive {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--warm-gray);
+}
+
+.archive-toggle {
+  font-family: 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  width: 100%;
+  text-align: left;
+  transition: color 0.15s;
+}
+
+.archive-toggle:hover {
+  color: var(--ink);
+}
+
+.archive-chevron {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s;
+}
+
+.archive-toggle.open .archive-chevron {
+  transform: rotate(180deg);
+}
+
+.archive-count {
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.archive-body {
+  padding-top: 12px;
+}
+
+.archive-search {
+  font-family: 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  font-size: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 6px;
+  background: var(--card-bg);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+  margin-bottom: 12px;
+}
+
+.archive-search:focus {
+  border-color: var(--accent-amber);
+}
+
+.archive-search::placeholder {
+  color: var(--muted);
+}
+
+/* Archive items are simpler — just title + domain + date */
+.archive-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(154, 145, 138, 0.08);
+}
+
+.archive-item:last-child {
+  border-bottom: none;
+}
+
+.archive-item-title {
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+  transition: color 0.15s;
+}
+
+.archive-item-title:hover {
+  color: var(--ink);
+}
+
+.archive-item-date {
+  font-size: 10px;
+  color: var(--muted);
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+/* ================================================================
+   RECENT HISTORY — right-edge, off-canvas browser trail
+   ================================================================ */
+.history-edge-zone {
+  position: fixed;
+  z-index: 71;
+  top: 0;
+  right: 0;
+  width: 16px;
+  height: 100vh;
+}
+
+.history-drawer {
+  position: fixed;
+  z-index: 70;
+  top: 16px;
+  right: 0;
+  bottom: 16px;
+  width: min(370px, calc(100vw - 28px));
+  transform: translateX(calc(100% - 8px));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.history-drawer.is-open {
+  transform: translateX(0);
+}
+
+.history-drawer-toggle {
+  position: absolute;
+  top: 82px;
+  left: -48px;
+  width: 48px;
+  min-height: 74px;
+  display: grid;
+  place-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border: 1px solid var(--warm-gray);
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--card-bg) 94%, transparent);
+  box-shadow: -8px 8px 24px var(--shadow);
+  font: 500 9px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+}
+
+.history-drawer-toggle:hover,
+.history-drawer.is-open .history-drawer-toggle {
+  color: var(--accent-amber);
+}
+
+.history-drawer-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+.history-drawer-surface {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--warm-gray);
+  border-right: 0;
+  border-radius: 16px 0 0 16px;
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+  box-shadow: -22px 0 54px rgba(8, 20, 35, 0.22);
+  backdrop-filter: blur(18px);
+}
+
+.history-drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 20px 10px;
+}
+
+.history-drawer-kicker {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--accent-amber);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+.history-drawer-header h2 {
+  color: var(--ink);
+  font: 400 22px Georgia, 'Noto Serif CJK SC', serif;
+}
+
+.history-drawer-close {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--warm-gray);
+  border-radius: 50%;
+  color: var(--muted);
+  background: var(--card-bg);
+  font: 300 20px/1 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.history-drawer-close:hover {
+  color: var(--ink);
+  border-color: var(--accent-amber);
+}
+
+.history-drawer-description {
+  padding: 0 20px 14px;
+  border-bottom: 1px solid var(--warm-gray);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.history-drawer-status,
+.history-empty {
+  margin: 16px 20px;
+  padding: 14px;
+  border: 1px dashed var(--warm-gray);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.history-drawer-status[hidden] {
+  display: none;
+}
+
+.history-list {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 12px 22px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--warm-gray) transparent;
+}
+
+.history-group + .history-group {
+  margin-top: 12px;
+}
+
+.history-group-title {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 10px 0 7px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.history-item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 3px;
+  padding: 8px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.history-item:hover {
+  transform: translateX(-2px);
+  background: rgba(200, 113, 58, 0.09);
+}
+
+.history-item-mark {
+  width: 30px;
+  height: 30px;
+  position: relative;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--warm-gray);
+  border-radius: 8px;
+  color: var(--accent-slate);
+  background: var(--card-bg);
+  font: 600 11px 'Segoe UI', 'Microsoft YaHei', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  text-transform: uppercase;
+}
+
+.history-item-initial,
+.history-item-favicon {
+  grid-area: 1 / 1;
+}
+
+.history-item-favicon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  opacity: 0;
+}
+
+.history-item-mark.has-favicon .history-item-favicon {
+  opacity: 1;
+}
+
+.history-item-mark.has-favicon .history-item-initial {
+  visibility: hidden;
+}
+
+.history-item-copy {
+  min-width: 0;
+}
+
+.history-item-title,
+.history-item-domain {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-item-title {
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.history-item-domain,
+.history-item-time {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.history-item-domain {
+  margin-top: 2px;
+}
+
+.history-item-time {
+  padding-left: 4px;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .history-drawer {
+    top: 8px;
+    bottom: 8px;
+    width: min(350px, calc(100vw - 20px));
+  }
+
+  .history-drawer-toggle {
+    top: 70px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history-drawer,
+  .history-item {
+    transition: none;
+  }
+}

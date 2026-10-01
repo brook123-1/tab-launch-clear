@@ -1,3 +1,5 @@
+importScripts('modules/context-core.js');
+const contextService = ContextCore.createService(chrome);
 /**
  * background.js — Service Worker for Badge Updates
  *
@@ -87,7 +89,38 @@ chrome.tabs.onUpdated.addListener(() => {
   updateBadge();
 });
 
+// The new-tab override asks the service worker for tabs first. This avoids a
+// browser-specific limitation where the page itself cannot query tabs even
+// though the extension has the required permission.
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type !== 'tab-launch:get-open-tabs') return;
+
+  chrome.tabs.query({}, tabs => {
+    const error = chrome.runtime.lastError;
+    if (error) {
+      sendResponse({ error: error.message });
+      return;
+    }
+    sendResponse({ tabs });
+  });
+
+  return true;
+});
+
 // ─── Initial run ─────────────────────────────────────────────────────────────
 
 // Run once immediately when the service worker first loads
 updateBadge();
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type !== 'tab-launch:context') return;
+  if (sender.id !== chrome.runtime.id) { sendResponse({ ok: false, error: 'INVALID_SENDER' }); return; }
+  contextService.dispatch(message).then(data => sendResponse({ ok: true, data }), error => sendResponse({ ok: false, error: error.message }));
+  return true;
+});
+const reportContextError = error => console.warn('[Tab-Launch&Clear] Context event:', error.message);
+chrome.tabs.onCreated.addListener(tab => contextService.inherit(tab).catch(reportContextError));
+chrome.tabs.onRemoved.addListener(tabId => contextService.removeOwner(tabId).catch(reportContextError));
+chrome.tabs.onReplaced.addListener((added, removed) => contextService.replaceOwner(added, removed).catch(reportContextError));
+
+chrome.tabs.onUpdated.addListener((_tabId, changes) => { if (changes.url) contextService.refreshOwnership().catch(reportContextError); });

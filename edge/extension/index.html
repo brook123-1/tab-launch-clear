@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab-Launch&amp;Clear</title>
+
+  <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="context.css">
+</head>
+<body>
+<div class="container">
+
+
+
+  <!-- ================================================================
+       HEADER — greeting on the left
+       ================================================================ -->
+  <header>
+    <div class="header-left">
+      <!-- "Good afternoon" — written by getGreeting() in app.js -->
+      <h1 id="greeting"></h1>
+      <!-- "Friday, April 4, 2026" — written by getDateDisplay() in app.js -->
+      <div class="date" id="dateDisplay"></div>
+    </div>
+    <div class="header-actions">
+      <div class="language-switcher" role="group" aria-label="Language selector" data-i18n-aria-label="language_selector">
+        <button type="button" data-action="set-language" data-language="zh" aria-pressed="false">中文</button>
+        <button type="button" data-action="set-language" data-language="en" aria-pressed="true">EN</button>
+        <button type="button" data-action="set-language" data-language="ja" aria-pressed="false">日本語</button>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" data-action="toggle-theme" aria-pressed="false" title="Switch to dark theme" data-i18n-title="switch_to_dark">
+        <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+        <span class="theme-toggle-label" data-i18n="night">Night</span>
+      </button>
+      <div class="beijing-clock" aria-label="Beijing time" data-i18n-aria-label="beijing_time">
+        <span data-i18n="beijing_time">北京时间</span>
+        <time id="beijingTime"></time>
+      </div>
+    </div>
+  </header>
+
+  <section class="workspace-switcher" aria-label="Workspace selector" data-i18n-aria-label="workspace_selector">
+    <span class="workspace-label" data-i18n="workspace">Workspace</span>
+    <select id="workspaceSelect" aria-label="Choose workspace" data-i18n-aria-label="choose_workspace"></select>
+    <button class="workspace-new" type="button" data-action="show-workspace-form" data-i18n="new_workspace">+ New workspace</button>
+    <button class="workspace-capture" type="button" data-action="show-session-form" data-i18n="capture_tabs">Capture tabs</button>
+    <button class="workspace-backup" type="button" data-action="export-workspace-data" data-i18n="backup">Backup</button>
+    <button class="workspace-restore" type="button" data-action="import-workspace-data" data-i18n="restore">Restore</button>
+    <input id="workspaceDataImport" type="file" accept=".json,application/json" hidden>
+    <form class="workspace-form" id="workspaceForm" style="display:none">
+      <input id="workspaceName" type="text" maxlength="32" placeholder="For example, Work" data-i18n-placeholder="workspace_name_placeholder" autocomplete="off" required>
+      <button type="submit" data-i18n="create">Create</button>
+      <button type="button" data-action="hide-workspace-form" data-i18n="cancel">Cancel</button>
+    </form>
+  </section>
+
+  <!-- Global search: one place to find tabs, saved links, shortcuts, or search the web. -->
+  <section class="context-panel" id="contextPanel" aria-label="Workspace context">
+    <div class="context-toolbar">
+      <strong id="contextStatus"></strong>
+      <button type="button" data-action="claim-context-window" data-i18n="claim_window">Add unassigned tabs from this window</button>
+      <button type="button" data-action="park-context" data-i18n="park_workspace">Park workspace</button>
+      <button type="button" data-action="resume-context" data-i18n="resume_workspace">Resume workspace</button>
+      <button type="button" data-action="manage-context" data-i18n="manage_tabs">Manage tabs</button>
+      <label><span data-i18n="tab_view">Show</span> <select id="contextScope">
+        <option value="workspace" data-i18n="current_workspace">This workspace</option>
+        <option value="unassigned" data-i18n="unassigned">Unassigned</option>
+        <option value="all" data-i18n="all_tabs">All tabs</option>
+      </select></label>
+    </div>
+    <p data-i18n="context_help"></p>
+    <details id="contextHistory"><summary data-i18n="state_history">Workspace history</summary><div id="contextSnapshotList"></div></details>
+  </section>
+  <dialog id="contextDialog" class="context-dialog" aria-labelledby="contextDialogTitle">
+    <h2 id="contextDialogTitle"></h2><p id="contextDialogDescription"></p>
+    <label id="includePinnedLabel"><input type="checkbox" id="contextIncludePinned"><span data-i18n="include_pinned">Include pinned tabs</span></label>
+    <div id="contextDialogList"></div>
+    <div class="context-dialog-actions"><button type="button" id="contextDialogCancel" data-i18n="cancel">Cancel</button><button type="button" id="contextDialogConfirm"></button></div>
+  </dialog>
+  <section class="global-search" id="globalSearchSection" aria-label="Search your browser workspace" data-i18n-aria-label="search_workspace">
+    <div class="global-search-heading">
+      <div>
+        <span class="global-search-kicker" data-i18n="command_center">Workspace command center</span>
+        <span class="global-search-caption" data-i18n="command_caption">Find tabs, shortcuts, saved links, or run a command</span>
+      </div>
+      <span class="global-search-hint" data-i18n="command_hint">Type &gt; for commands</span>
+    </div>
+    <label class="global-search-field" for="globalSearchInput">
+      <span class="global-search-icon" aria-hidden="true">⌕</span>
+      <input id="globalSearchInput" type="search" placeholder="Search this workspace, all tabs, saved links…" data-i18n-placeholder="search_placeholder" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="globalSearchResults" aria-expanded="false">
+      <kbd>Ctrl / ⌘ K</kbd>
+    </label>
+    <div class="global-search-results" id="globalSearchResults" role="listbox" aria-label="Search results" data-i18n-aria-label="search_results" hidden></div>
+  </section>
+
+  <!-- Quick access lives above the tab dashboard so a new tab still works as
+       a launchpad, even when there are many tabs to tidy up. -->
+  <section class="quick-access" id="quickAccessSection" aria-labelledby="quickAccessTitle">
+    <div class="section-header quick-access-header">
+      <h2 id="quickAccessTitle" data-i18n="quick_access">Quick access</h2>
+      <div class="section-line"></div>
+      <button class="quick-access-import" type="button" data-action="import-quick-access" data-i18n="import">Import</button>
+      <button class="quick-access-export" type="button" data-action="export-quick-access" data-i18n="export">Export</button>
+      <button class="quick-access-add" data-action="show-quick-access-form" data-i18n="add_site">+ Add site</button>
+    </div>
+    <div class="quick-access-grid" id="quickAccessGrid"></div>
+    <input id="quickAccessImport" type="file" accept=".txt,text/plain" hidden>
+    <form class="quick-access-form" id="quickAccessForm" style="display:none">
+      <p class="quick-access-form-title" id="quickAccessFormTitle" data-i18n="add_shortcut">Add a shortcut</p>
+      <label>
+        <span data-i18n="name">Name</span>
+        <input id="quickAccessName" name="name" type="text" maxlength="40" placeholder="For example, Gmail" data-i18n-placeholder="name_placeholder" autocomplete="off">
+      </label>
+      <label>
+        <span data-i18n="website_address">Website address</span>
+        <input id="quickAccessUrl" name="url" type="text" placeholder="https://mail.google.com" autocomplete="url" required>
+      </label>
+      <label class="quick-access-full-field">
+        <span data-i18n="tags">Tags</span>
+        <input id="quickAccessTags" name="tags" type="text" maxlength="100" placeholder="For example, work, research" data-i18n-placeholder="tags_placeholder">
+      </label>
+      <label class="quick-access-full-field">
+        <span data-i18n="note">Note</span>
+        <textarea id="quickAccessNote" name="note" maxlength="240" placeholder="Optional context for this shortcut" data-i18n-placeholder="shortcut_note_placeholder"></textarea>
+      </label>
+      <div class="quick-access-form-actions quick-access-full-field">
+        <button class="quick-access-cancel" type="button" data-action="hide-quick-access-form" data-i18n="cancel">Cancel</button>
+        <button class="quick-access-save" id="quickAccessSubmit" type="submit" data-i18n="save_shortcut">Save shortcut</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="session-library" id="sessionLibrary" aria-labelledby="sessionLibraryTitle">
+    <div class="section-header session-library-header">
+      <h2 id="sessionLibraryTitle" data-i18n="sessions">Sessions</h2>
+      <div class="section-line"></div>
+      <div class="section-count" id="sessionCount"></div>
+      <button class="session-capture" type="button" data-action="show-session-form" data-i18n="capture_tabs">Capture tabs</button>
+    </div>
+    <p class="session-library-description" data-i18n="sessions_description">Reusable snapshots of the tabs in this workspace. Opening a session only restores pages that are not already open.</p>
+    <div class="session-list" id="sessionList"></div>
+    <form class="session-form" id="sessionForm" style="display:none">
+      <label>
+        <span data-i18n="session_name">Session name</span>
+        <input id="sessionTitle" type="text" maxlength="80" placeholder="For example, Friday research roundup" data-i18n-placeholder="session_name_placeholder" autocomplete="off">
+      </label>
+      <div class="session-form-actions">
+        <button type="button" data-action="hide-session-form" data-i18n="cancel">Cancel</button>
+        <button type="submit" data-i18n="save_current_tabs">Save current tabs</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ================================================================
+       TAB OUT DUPES BANNER — appears when you have extra Tab Out tabs open
+       Hidden by default; app.js shows it when dupeTabOutCount > 1
+       ================================================================ -->
+  <div class="tab-cleanup-banner" id="tabOutDupeBanner" style="display:none">
+    <div class="tab-cleanup-left">
+      <div class="tab-cleanup-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+        </svg>
+      </div>
+      <div class="tab-cleanup-text">
+        <span data-i18n="dupe_prefix">You have </span><strong id="tabOutDupeCount"></strong><span data-i18n="dupe_suffix"> Tab-Launch&amp;Clear tabs open. Keep just this one?</span>
+      </div>
+    </div>
+    <button class="tab-cleanup-btn" data-action="close-tabout-dupes" data-i18n="close_extras">Close extras</button>
+  </div>
+
+  <!-- ================================================================
+       MAIN CONTENT AREA — two-column layout
+       Left: open tabs (domain/mission cards)
+       Right: saved for later checklist
+       The right column only renders when it has items (JS controls this)
+       ================================================================ -->
+  <div class="dashboard-columns" id="dashboardColumns">
+
+    <!-- LEFT COLUMN: Open tabs -->
+    <div class="active-section" id="openTabsSection" style="display:none">
+      <div class="section-header">
+        <h2 id="openTabsSectionTitle" data-i18n="right_now">Right now</h2>
+        <div class="section-line"></div>
+        <div class="section-count" id="openTabsSectionCount"></div>
+      </div>
+      <div class="missions" id="openTabsMissions"></div>
+    </div>
+
+    <!-- RIGHT COLUMN: Saved for Later checklist -->
+    <div class="deferred-column" id="deferredColumn" style="display:none">
+      <div class="section-header">
+        <h2 data-i18n="saved_for_later">Saved for later</h2>
+        <div class="section-line"></div>
+        <div class="section-count" id="deferredCount"></div>
+      </div>
+
+      <!-- Active checklist items — injected by renderDeferredList() in app.js -->
+      <div class="deferred-list" id="deferredList"></div>
+
+      <!-- Empty state — shown when no active deferred tabs -->
+      <div class="deferred-empty" id="deferredEmpty" style="display:none">
+        <span data-i18n="nothing_saved">Nothing saved. Living in the moment.</span>
+      </div>
+
+      <form class="deferred-editor" id="deferredEditor" style="display:none">
+        <p id="deferredEditorTitle" data-i18n="edit_saved_item">Edit saved item</p>
+        <label><span data-i18n="tags">Tags</span><input id="deferredTags" type="text" maxlength="100" placeholder="For example, work, research" data-i18n-placeholder="tags_placeholder"></label>
+        <label><span data-i18n="note">Note</span><textarea id="deferredNote" maxlength="240" placeholder="Optional context for this saved link" data-i18n-placeholder="saved_note_placeholder"></textarea></label>
+        <div>
+          <button type="button" data-action="hide-deferred-editor" data-i18n="cancel">Cancel</button>
+          <button type="submit" data-i18n="save_details">Save details</button>
+        </div>
+      </form>
+
+      <!-- Archive section — collapsed by default -->
+      <div class="deferred-archive" id="deferredArchive" style="display:none">
+        <button class="archive-toggle" id="archiveToggle">
+          <svg class="archive-chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+          <span data-i18n="archive">Archive</span>
+          <span class="archive-count" id="archiveCount"></span>
+        </button>
+        <div class="archive-body" id="archiveBody" style="display:none">
+          <input type="text" class="archive-search" id="archiveSearch" placeholder="Search archived tabs..." data-i18n-placeholder="archive_search_placeholder">
+          <div class="archive-list" id="archiveList"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end .dashboard-columns -->
+
+  <!-- ================================================================
+       FOOTER — global stats + refresh control
+       ================================================================ -->
+  <footer>
+    <div class="footer-stats">
+      <div class="stat">
+        <div class="stat-num" id="statTabs">—</div>
+        <div class="stat-label" data-i18n="open_tabs">Open tabs</div>
+      </div>
+    </div>
+    <div class="last-refresh">
+      <span data-i18n="personal_project">Personal Coding Project</span>
+    </div>
+  </footer>
+
+</div><!-- end .container -->
+
+<!-- Recent history stays off-canvas until the right-edge trigger is used. -->
+<div class="history-edge-zone" id="historyEdgeZone" aria-hidden="true"></div>
+<aside class="history-drawer" id="historyDrawer" aria-labelledby="historyDrawerTitle" aria-hidden="true">
+  <button class="history-drawer-toggle" id="historyDrawerToggle" type="button" data-action="toggle-history-drawer" aria-controls="historyDrawer" aria-expanded="false" title="Show recent history" data-i18n-title="history_show">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+    </svg>
+    <span data-i18n="history_toggle">History</span>
+  </button>
+  <div class="history-drawer-surface">
+    <div class="history-drawer-header">
+      <div>
+        <span class="history-drawer-kicker" data-i18n="history_kicker">Browser trail</span>
+        <h2 id="historyDrawerTitle" data-i18n="recent_history">Recently opened</h2>
+      </div>
+      <button class="history-drawer-close" type="button" data-action="close-history-drawer" aria-label="Close history" data-i18n-aria-label="history_close">×</button>
+    </div>
+    <p class="history-drawer-description" data-i18n="history_description">Pages visited during the last seven days. This list comes directly from your local browser history.</p>
+    <div class="history-drawer-status" id="historyDrawerStatus" role="status" data-i18n="history_loading">Loading recent pages…</div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</aside>
+
+<!-- ================================================================
+     TOAST — floats above everything, used for action confirmations
+     Hidden by default via CSS (opacity:0, translateY)
+     ================================================================ -->
+<div class="toast" id="toast">
+  <!-- Checkmark circle icon (Heroicons outline) -->
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+  </svg>
+  <span id="toastText"></span>
+</div>
+
+<!-- Personal config (gitignored) — defines LOCAL_LANDING_PAGE_PATTERNS etc. -->
+<!-- Optional personal configuration; empty by default. -->
+<script src="config.local.js"></script>
+
+
+<!-- Main dashboard logic — loads last so the DOM is ready -->
+<script src="modules/context-core.js"></script>
+<script src="modules/tabs.js"></script>
+<script src="modules/storage.js"></script>
+<script src="modules/i18n.js"></script>
+<script src="modules/workspaces.js"></script>
+<script src="modules/quick-access.js"></script>
+<script src="modules/sessions.js"></script>
+<script src="modules/search.js"></script>
+<script src="modules/ui.js"></script>
+<script src="modules/history.js"></script>
+<script src="modules/titles.js"></script>
+<script src="modules/dashboard.js"></script>
+<script src="modules/context-ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

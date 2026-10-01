@@ -1,91 +1,44 @@
-# Tab Out
+# Tab-Launch&Clear 3.0.0
 
-**Keep tabs on your tabs.**
+A local-first browser workspace: assign tabs, park a context, recall pages, and resume missing URLs.
 
-Tab Out is a Chrome extension that replaces your new tab page with a dashboard of everything you have open. Tabs are grouped by domain, with homepages (Gmail, X, LinkedIn, etc.) pulled into their own group. Close tabs with a satisfying swoosh + confetti.
+## What changed
 
-No server. No account. No external API calls. Just a Chrome extension.
+- Workspace ownership belongs to each physical tab. Switch between current workspace, unassigned and all tabs.
+- Move selected tabs between workspaces or claim unassigned tabs from the current window.
+- Park saves a complete snapshot before closing assigned tabs; pinned tabs are protected by default.
+- Resume previews saved / already open / missing URLs, reuses eligible pages, and retries partial restores without duplicating successful pages.
+- Keep the latest 20 parked snapshots per workspace, alongside existing named Sessions.
+- Unified Recall searches all open tabs, shortcuts, saved and archived links, sessions, parked snapshots and 30 days of local history.
+- History drawer retains its seven-day view and can save an old page to the active workspace's reading queue.
+- Favicons use the browser's local API. Fonts use local fallbacks. The dashboard no longer makes automatic Google favicon/font requests.
+- Chinese, English and Japanese UI; no build, account or server required.
 
----
+## Install or update
 
-## Install with a coding agent
+Chrome loads `extension/`; Edge loads `edge/extension/`. Both builds are version `3.0.0`, requiring Chromium 112 or later.
 
-Send your coding agent (Claude Code, Codex, etc.) this repo and say **"install this"**:
+For an existing installation, update files **at the same folder path**, preserve `config.local.js`, then click **Reload** on `chrome://extensions` or `edge://extensions`. Keep the existing extension installed so its local data remains available.
 
-```
-https://github.com/zarazhangrui/tab-out
-```
+For the supplied Windows project path, `Update-Local.ps1` copies this package to `<your-local-repo-path>`, saves a source backup beside it and preserves personal configuration. See [Chinese update guide](docs/UPGRADE-3.0-ZH.md).
 
-The agent will walk you through it. Takes about 1 minute.
+## Behaviour and limits
 
----
+Resume restores unique URLs to the current window. Snapshots record title, URL, pin state, order and original window metadata; this release does not reconstruct original window layout, duplicate copies, form values or scroll positions. Existing pages owned by a different workspace are never stolen.
 
-## Features
+Tab IDs live only in `chrome.storage.session`. URL ownership hints persist locally; after restart or extension reload only unambiguous matches recover automatically. Some browser startup timing can leave restored tabs unassigned; use Move tabs or Resume. Incognito and internal browser pages are excluded.
 
-- **See all your tabs at a glance** on a clean grid, grouped by domain
-- **Homepages group** pulls Gmail inbox, X home, YouTube, LinkedIn, GitHub homepages into one card
-- **Close tabs with style** with swoosh sound + confetti burst
-- **Duplicate detection** flags when you have the same page open twice, with one-click cleanup
-- **Click any tab to jump to it** across windows, no new tab opened
-- **Save for later** bookmark tabs to a checklist before closing them
-- **Localhost grouping** shows port numbers next to each tab so you can tell your vibe coding projects apart
-- **Expandable groups** show the first 8 tabs with a clickable "+N more"
-- **100% local** your data never leaves your machine
-- **Pure Chrome extension** no server, no Node.js, no npm, no setup beyond loading the extension
+Park accepts up to 500 eligible tabs per operation and refuses oversized snapshots before closing anything. Named Sessions retain the prior 200-URL capture limit. Backup schema v3 covers workspaces, shortcuts, saved links, named sessions and parked snapshots, with v1/v2 import compatibility. Runtime IDs are never exported.
 
----
+## Development
 
-## Manual Setup
-
-**1. Clone the repo**
-
-```bash
-git clone https://github.com/zarazhangrui/tab-out.git
+```sh
+node scripts/sync-edge.cjs
+node scripts/verify.cjs
 ```
 
-**2. Load the Chrome extension**
-
-1. Open Chrome and go to `chrome://extensions`
-2. Enable **Developer mode** (top-right toggle)
-3. Click **Load unpacked**
-4. Navigate to the `extension/` folder inside the cloned repo and select it
-
-**3. Open a new tab**
-
-You'll see Tab Out.
-
----
-
-## How it works
-
-```
-You open a new tab
-  -> Tab Out shows your open tabs grouped by domain
-  -> Homepages (Gmail, X, etc.) get their own group at the top
-  -> Click any tab title to jump to it
-  -> Close groups you're done with (swoosh + confetti)
-  -> Save tabs for later before closing them
-```
-
-Everything runs inside the Chrome extension. No external server, no API calls, no data sent anywhere. Saved tabs are stored in `chrome.storage.local`.
-
----
-
-## Tech stack
-
-| What | How |
-|------|-----|
-| Extension | Chrome Manifest V3 |
-| Storage | chrome.storage.local |
-| Sound | Web Audio API (synthesized, no files) |
-| Animations | CSS transitions + JS confetti particles |
-
----
+The shared modules are plain local scripts to preserve the original no-build architecture. Module responsibilities and data contracts are described in [architecture](docs/ARCHITECTURE-3.0.md). Verification covers syntax, manifests, source parity and 25 API/DOM simulation tests. Real Chrome/Edge loading and visual QA remain pending; see [verification report](docs/VERIFICATION-3.0.md).
 
 ## License
 
-MIT
-
----
-
-Built by [Zara](https://x.com/zarazhangrui)
+Modified derivative of Tab Out under the included MIT LICENSE. All workspace data stays in local browser extension storage; backup files are user-controlled.

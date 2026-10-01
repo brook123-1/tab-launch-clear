@@ -1,0 +1,24 @@
+.context-panel { margin: 12px 0 24px; padding: 16px 20px; border: 1px solid var(--warm-gray); border-radius: 14px; background: var(--card-bg); }
+.context-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.context-toolbar strong { flex:1 1 280px; font-size:13px; }
+.context-panel button, .context-dialog button, .context-panel select, .context-dialog select { font:inherit; color:inherit; background:transparent; border:1px solid var(--warm-gray); border-radius:7px; padding:7px 10px; cursor:pointer; }
+.context-panel [data-action="park-context"], #contextDialogConfirm { color:#fff; background:#347967; border-color:#347967; }
+.context-panel p, #contextDialogDescription { font-size:12px; line-height:1.7; opacity:.76; }
+.context-toolbar label { font-size:12px; }
+.context-panel details { font-size:12px; margin-top:12px; }
+.context-panel summary { cursor:pointer; }
+.context-snapshot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; }
+.context-dialog { margin:auto; width:min(620px, calc(100vw - 40px)); max-height:80vh; box-sizing:border-box; padding:24px; border:1px solid #bbb; border-radius:16px; background:var(--card-bg); color:var(--ink); box-shadow:0 24px 80px #0004; }
+.context-dialog::backdrop { background:#0005; }
+.context-dialog h2 { margin-top:0; font-size:20px; }
+#contextDialogList { max-height:38vh; overflow:auto; margin:16px 0; }
+.context-tab-choice { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid #8882; font-size:13px; }
+.context-tab-choice span { overflow-wrap:anywhere; }
+.context-preview-page { font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0; padding:8px 0; border-bottom:1px solid #8882; }
+.context-dialog-actions { display:flex; justify-content:flex-end; gap:8px; }
+.context-dialog button:disabled { opacity:.45; cursor:default; }
+.history-row { display:flex; align-items:center; gap:6px; }
+.history-row .history-item { flex:1; min-width:0; }
+.history-save { background:transparent; border:1px solid #8885; border-radius:6px; color:inherit; cursor:pointer; padding:5px 8px; }
+
+@media(max-width:700px) { .context-panel{padding:12px;} .context-toolbar strong{flex-basis:100%;} .context-toolbar label{flex-basis:100%;} }
