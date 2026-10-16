@@ -41,7 +41,11 @@ The earlier test environment could not install a browser, and its report stopped
 
 ## Still to verify with the existing installation
 
-The isolated smoke tests did not migrate the user's real 2.1 browser storage, exercise every item in the checklist below, or confirm company-managed Edge behavior. The Windows update helper has not been rerun during this verification. Edge's web-search action still opens Google; changing its search provider remains a separate product update.
+The isolated smoke tests did not migrate the user's real 2.1 browser storage, exercise every item in the checklist below, or confirm company-managed Edge behavior. The Windows update helper has not been rerun during this verification.
+
+The 2026-10-06 Edge distribution uses Bing for web search. The Chrome distribution uses Google. Both use the shared search module, which selects the provider from the extension manifest identity.
+
+The clean Edge distribution folder was loaded in the installed Edge 154 using a temporary profile. The new-tab override and Chinese/English/Japanese Bing result labels passed. Clicking web search navigated to Bing with the original Chinese text, ampersand and plus sign correctly preserved in the query. The test intercepted the destination response; no external search was submitted. No page-script errors were observed.
 
 ## Local acceptance checklist
 

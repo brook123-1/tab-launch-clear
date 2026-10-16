@@ -37,3 +37,19 @@ full snapshot before calling `chrome.tabs.remove`.
 Run `node scripts/sync-edge.cjs` after shared edits, then
 `node scripts/verify.cjs` for syntax, manifests, parity and API/DOM simulation
 checks. Real-browser smoke tests are listed in `docs/VERIFICATION-3.0.md`.
+
+## Version 3.1 daily notes
+
+Notes use separate IndexedDB schema 1 and their own persistent outbox; do not put
+network requests in the context queue. All note mutations use NotesStore
+transactions and revision checks. Directory handles are structured-cloned into
+IDB, not JSON. Never overwrite externally modified generated files silently.
+The optional `service/` owns Feishu secrets and a stable collection coordinator;
+the extension never receives the App Secret or Feishu refresh token. Cloud
+revisions append rather than overwrite mobile edits. Unknown remote creation
+results must pause or reconcile, not blindly create again.
+
+Also run `node --test service/tests/*.test.mjs` and follow
+`docs/VERIFICATION-3.1.md`. Real browser directory tests need a normal test
+subfolder; Chromium deliberately blocks selecting AppData/Temp. Use only isolated
+test profiles, not the user's normal browser, for automation.

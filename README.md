@@ -1,8 +1,13 @@
-# Tab-Launch&Clear 3.0.0
+# Tab-Launch&Clear 3.1.0
 
 A local-first browser workspace: assign tabs, park a context, recall pages, and resume missing URLs.
 
 ## What changed
+
+- Daily notes in a left drawer: work/personal paragraphs and tasks, autosave, history/search, timezone-aware archive and opt-in carry, multi-tab revision checks and recoverable backups.
+- Optional folder saving writes daily Markdown + JSON through File System Access, with permission recovery and external-change detection.
+- Optional Feishu service coordinates one document per day across devices, durable retries and non-destructive revision append. Real account setup and acceptance remain pending; local use needs no cloud account.
+- [Daily notes guide (Chinese)](docs/DAILY-NOTES.md), [optional Feishu setup](service/README.md), [3.1 verification](docs/VERIFICATION-3.1.md).
 
 - Workspace ownership belongs to each physical tab. Switch between current workspace, unassigned and all tabs.
 - Move selected tabs between workspaces or claim unassigned tabs from the current window.
@@ -16,11 +21,11 @@ A local-first browser workspace: assign tabs, park a context, recall pages, and 
 
 ## Install or update
 
-Chrome loads `extension/`; Edge loads `edge/extension/`. Both builds are version `3.0.0`, requiring Chromium 112 or later.
+Chrome loads `extension/`; Edge loads `edge/extension/`. Both builds are version `3.1.0`, requiring Chromium 112 or later (current Chrome/Edge recommended for folder APIs).
 
 For an existing installation, update files **at the same folder path**, preserve `config.local.js`, then click **Reload** on `chrome://extensions` or `edge://extensions`. Keep the existing extension installed so its local data remains available.
 
-For the supplied Windows project path, `Update-Local.ps1` copies this package to `<your-local-repo-path>`, saves a source backup beside it and preserves personal configuration. See [Chinese update guide](docs/UPGRADE-3.0-ZH.md).
+This checkout is already the Windows project path. Reload the existing installation after updating; no uninstall, data reset, or script double-click is required. The earlier 3.0 preview's updater is not included in this checkout. Any future updater must use a CMD entry point with logs and a final pause, preserving config.local.js and user note directories.
 
 ## Behaviour and limits
 
@@ -37,8 +42,8 @@ node scripts/sync-edge.cjs
 node scripts/verify.cjs
 ```
 
-The shared modules are plain local scripts to preserve the original no-build architecture. Module responsibilities and data contracts are described in [architecture](docs/ARCHITECTURE-3.0.md). Verification covers syntax, manifests, source parity and 25 API/DOM simulation tests. Real Chrome/Edge loading and visual QA remain pending; see [verification report](docs/VERIFICATION-3.0.md).
+The shared modules are plain local scripts to preserve the original no-build architecture. Module responsibilities and data contracts are described in [architecture](docs/ARCHITECTURE-3.0.md) and the [notes decision](docs/DAILY-NOTES-DECISION.md). Run `node --test service/tests/*.test.mjs` separately for the optional service. Verification distinguishes browser tests from mocks; see [current report](docs/VERIFICATION-3.1.md).
 
 ## License
 
-Modified derivative of Tab Out under the included MIT LICENSE. All workspace data stays in local browser extension storage; backup files are user-controlled.
+Modified derivative of Tab Out under the included MIT LICENSE. Workspace data stays local. Notes stay local unless optional Feishu sync is explicitly connected; backup files are user-controlled.
