@@ -1,0 +1,10 @@
+{
+  "name": "tab-out-daily-notes",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "vars": { "COLLECTION_ID": "replace-with-one-stable-random-collection-id", "FEISHU_APP_ID": "cli_REPLACE_ME" },
+  "durable_objects": { "bindings": [{ "name": "NOTES", "class_name": "NotesCoordinator" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["NotesCoordinator"] }],
+  "observability": { "enabled": false }
+}

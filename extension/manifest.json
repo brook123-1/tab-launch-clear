@@ -1,15 +1,17 @@
 {
   "manifest_version": 3,
   "name": "Tab-Launch&Clear",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "A local-first browser workspace. Park your context, recall pages, and resume missing tabs.",
   "permissions": [
     "tabs",
     "activeTab",
     "storage",
     "history",
-    "favicon"
+    "favicon",
+    "alarms"
   ],
+  "optional_host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
   "chrome_url_overrides": {
     "newtab": "index.html"
   },

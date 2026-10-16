@@ -4,8 +4,9 @@ function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.
 for(const folder of ['extension','edge/extension']){
  const dir=path.join(root,folder), files=walk(dir);
  for(const file of files.filter(f=>f.endsWith('.js'))){const checked=spawnSync(process.execPath,['--check',file],{encoding:'utf8'});if(checked.status!==0)throw Error(checked.stderr);}
- const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));assert.equal(manifest.manifest_version,3);assert.equal(manifest.version,'3.0.0');
- assert.deepEqual(manifest.permissions,['tabs','activeTab','storage','history','favicon']);
+ const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));assert.equal(manifest.manifest_version,3);assert.equal(manifest.version,'3.1.0');
+ assert.deepEqual(manifest.permissions,['tabs','activeTab','storage','history','favicon','alarms']);
+ assert.deepEqual(manifest.optional_host_permissions,['https://*/*','http://localhost/*','http://127.0.0.1/*']);
  const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
  for(const m of html.matchAll(/(?:src|href)="([^"#]+\.(?:js|css))"/g))assert.ok(fs.existsSync(path.join(dir,m[1])),`${folder}: missing ${m[1]}`);
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length,'duplicate HTML ids');

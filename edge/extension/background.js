@@ -1,5 +1,19 @@
 importScripts('modules/context-core.js');
 const contextService = ContextCore.createService(chrome);
+// Notes have their own IDB transactions and outbox; never use the tab context queue.
+importScripts('modules/notes-core.js', 'modules/notes-store.js', 'modules/notes-sync.js');
+const notesAlarm = 'tabout-notes-sync';
+chrome.alarms.create(notesAlarm, { periodInMinutes: 1 });
+chrome.alarms.onAlarm.addListener(alarm => {
+  if (alarm.name === notesAlarm) NotesSync.drain().catch(error => console.warn('[Notes] Background sync unavailable:', error.message));
+});
+chrome.runtime.onStartup.addListener(() => NotesSync.drain().catch(() => {}));
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message?.type !== 'tab-launch:notes-sync') return;
+  if (sender.id !== chrome.runtime.id) { respond({ ok: false, error: 'INVALID_SENDER' }); return; }
+  NotesSync.drain({ manual: message.action === 'manual' }).then(data => respond({ ok: true, data }), error => respond({ ok: false, error: error.message }));
+  return true;
+});
 /**
  * background.js — Service Worker for Badge Updates
  *

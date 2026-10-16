@@ -8,3 +8,5 @@ docs/superpowers/
 extension/config.local.js
 edge/extension/config.local.js
 backup-*.zip
+dist/
+.tabout-notes-test-*/

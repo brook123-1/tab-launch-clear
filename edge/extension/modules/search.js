@@ -1,4 +1,7 @@
 const GLOBAL_SEARCH_LIMIT = 6;
+const WEB_SEARCH_PROVIDER = chrome.runtime.getManifest?.()?.name?.endsWith('for Edge')
+  ? { name: 'Bing', url: 'https://www.bing.com/search' }
+  : { name: 'Google', url: 'https://www.google.com/search' };
 let globalSearchResults = [];
 let selectedGlobalSearchIndex = -1;
 let globalSearchRequest = 0;
@@ -164,7 +167,7 @@ async function collectGlobalSearchResults(query) {
     category: t('category_web_search'),
     type: 'web',
     icon: '⌕',
-    title: t('search_google', { query }),
+    title: t('search_web', { engine: WEB_SEARCH_PROVIDER.name, query }),
     meta: t('web_search_meta'),
     query,
   });
@@ -285,7 +288,7 @@ async function executeGlobalSearchResult(index) {
       return;
     }
     if (result.type === 'web') {
-      window.location.assign(`https://www.google.com/search?q=${encodeURIComponent(result.query)}`);
+      window.location.assign(`${WEB_SEARCH_PROVIDER.url}?q=${encodeURIComponent(result.query)}`);
       return;
     }
     if (result.type === 'notice') return;

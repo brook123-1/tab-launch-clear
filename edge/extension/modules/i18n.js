@@ -6,6 +6,7 @@ const LANGUAGE_OPTIONS = {
 };
 const UI_TEXT = {
   en: {
+    search_web: 'Search {engine} for “{query}”',
     language_selector: 'Language selector', beijing_time: 'Beijing time', workspace_selector: 'Workspace selector', workspace: 'Workspace', personal_workspace: 'Personal', choose_workspace: 'Choose workspace', new_workspace: '+ New workspace', capture_tabs: 'Capture tabs', backup: 'Backup', restore: 'Restore', workspace_name_placeholder: 'For example, Work', create: 'Create', cancel: 'Cancel',
     search_workspace: 'Search your browser workspace', command_center: 'Workspace command center', command_caption: 'Recall tabs, saved links, snapshots and recent history, or run a command', command_hint: 'Type > for commands', search_placeholder: 'Search tabs, saved links, snapshots and 30-day history…', search_results: 'Search results',
     quick_access: 'Quick access', import: 'Import', export: 'Export', add_site: '+ Add site', add_shortcut: 'Add a shortcut', edit_shortcut: 'Edit shortcut', save_changes: 'Save changes', save_shortcut: 'Save shortcut', name: 'Name', name_placeholder: 'For example, Gmail', website_address: 'Website address', tags: 'Tags', note: 'Note', tags_placeholder: 'For example, work, research', shortcut_note_placeholder: 'Optional context for this shortcut',
@@ -20,6 +21,7 @@ const UI_TEXT = {
     history_toggle: 'History', history_kicker: 'Browser trail', recent_history: 'Recently opened', history_description: 'Pages visited during the last seven days. This list comes directly from your local browser history.', history_loading: 'Loading recent pages…', history_show: 'Show recent history', history_hide: 'Hide recent history', history_close: 'Close history', history_empty: 'No recent web pages were found.', history_error: 'Recent history could not be loaded. Reload the extension and confirm the History permission.', history_today: 'Today', history_yesterday: 'Yesterday', history_earlier: 'Earlier',
   },
   zh: {
+    search_web: '使用 {engine} 搜索“{query}”',
     language_selector: '语言选择', beijing_time: '北京时间', workspace_selector: '工作区选择', workspace: '工作区', personal_workspace: '个人', choose_workspace: '选择工作区', new_workspace: '+ 新建工作区', capture_tabs: '保存当前标签页', backup: '备份', restore: '恢复', workspace_name_placeholder: '例如：工作', create: '创建', cancel: '取消',
     search_workspace: '搜索浏览工作区', command_center: '工作区命令中心', command_caption: '找回标签页、保存链接、快照与历史，或执行命令', command_hint: '输入 > 使用命令', search_placeholder: '搜索标签页、保存链接、快照及最近 30 天历史…', search_results: '搜索结果',
     quick_access: '快捷入口', import: '导入', export: '导出', add_site: '+ 添加网站', add_shortcut: '添加快捷方式', edit_shortcut: '编辑快捷方式', save_changes: '保存修改', save_shortcut: '保存快捷方式', name: '名称', name_placeholder: '例如：Gmail', website_address: '网站地址', tags: '标签', note: '备注', tags_placeholder: '例如：工作、研究', shortcut_note_placeholder: '为此快捷方式添加可选说明',
@@ -34,6 +36,7 @@ const UI_TEXT = {
     history_toggle: '历史', history_kicker: '浏览轨迹', recent_history: '最近打开', history_description: '显示最近七天访问过的网页，数据直接读取自本地浏览器历史记录。', history_loading: '正在加载最近页面…', history_show: '显示最近历史记录', history_hide: '隐藏最近历史记录', history_close: '关闭历史记录', history_empty: '最近没有找到访问过的网页。', history_error: '无法读取最近历史记录。请重新加载扩展并确认已授予历史记录权限。', history_today: '今天', history_yesterday: '昨天', history_earlier: '更早',
   },
   ja: {
+    search_web: '{engine} で「{query}」を検索',
     language_selector: '言語を選択', beijing_time: '北京時間', workspace_selector: 'ワークスペース選択', workspace: 'ワークスペース', personal_workspace: '個人', choose_workspace: 'ワークスペースを選択', new_workspace: '+ 新しいワークスペース', capture_tabs: 'タブを保存', backup: 'バックアップ', restore: '復元', workspace_name_placeholder: '例：仕事', create: '作成', cancel: 'キャンセル',
     search_workspace: 'ブラウザのワークスペースを検索', command_center: 'ワークスペース・コマンドセンター', command_caption: 'タブ、保存済みリンク、スナップショット、履歴を検索、またはコマンドを実行', command_hint: '> を入力してコマンドを使用', search_placeholder: 'タブ、保存済みリンク、スナップショット、過去30日の履歴を検索…', search_results: '検索結果',
     quick_access: 'クイックアクセス', import: 'インポート', export: 'エクスポート', add_site: '+ サイトを追加', add_shortcut: 'ショートカットを追加', edit_shortcut: 'ショートカットを編集', save_changes: '変更を保存', save_shortcut: 'ショートカットを保存', name: '名前', name_placeholder: '例：Gmail', website_address: 'ウェブサイトのアドレス', tags: 'タグ', note: 'メモ', tags_placeholder: '例：仕事、リサーチ', shortcut_note_placeholder: 'このショートカットの補足（任意）',
