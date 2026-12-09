@@ -17,6 +17,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Ensure optional config.local.js stubs exist on fresh checkout
+        run: |
+          [ -f extension/config.local.js ] || echo '// Optional personal Chrome configuration.' > extension/config.local.js
+          [ -f edge/extension/config.local.js ] || echo '// Optional personal Edge configuration.' > edge/extension/config.local.js
       - name: Verify extension syntax, manifests, parity, and unit tests
         run: node scripts/verify.cjs
       - name: Run optional Feishu coordinator service unit tests
