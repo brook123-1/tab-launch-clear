@@ -1,0 +1,26 @@
+name: Feature request
+description: Propose a new local-first workflow or improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Workflow problem
+      description: What slows you down or feels unsafe in your tab or daily-notes workflow?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: How should it work while staying fast, no-build, and local-first?
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope constraints
+      options:
+        - label: Works offline in Chrome / Edge without requiring a server or new account
+        - label: Needs no new intrusive browser permissions

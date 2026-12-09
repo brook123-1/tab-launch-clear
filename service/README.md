@@ -18,8 +18,8 @@
 ## 最短接入流程
 
 1. 飞书中预建一个专用文件夹，复制完整链接；创建上述应用，取得 App ID、App Secret。Secret 只在自己的 Cloudflare secret 配置中输入，**不要发到聊天、写入扩展或提交仓库**。
-2. 在 `service/` 执行 `npm install`。修改 `wrangler.jsonc` 的服务名称、`FEISHU_APP_ID` 占位符和 `COLLECTION_ID`；集合标识生成一次后固定，不含个人信息。公司与家里共用这个部署，不各部署一套隐藏集合。`npm run check`、`npm test` 后按目标账户执行 `npx wrangler login`。
-3. 用 `npx wrangler secret put FEISHU_APP_SECRET` 存飞书 Secret，用 `npx wrangler secret put ADMIN_TOKEN` 存至少 32 字符的随机管理员凭证。执行 `npm run deploy`。不要把真实配置复制回示例文件；本地开发使用忽略的 `.dev.vars`，格式见 `.env.example`。
+2. 在 `service/` 执行 `npm install`。建议复制 `wrangler.jsonc` 为 `wrangler.local.jsonc`（已在 `.gitignore` 中忽略），在本地副本中填写真实服务名称、`FEISHU_APP_ID` 和 `COLLECTION_ID`（切勿提交真实标识到仓库）；集合标识生成一次后固定，不含个人信息。公司与家里共用这个部署，不各部署一套隐藏集合。`npm run check`、`npm test` 后按目标账户执行 `npx wrangler login`。
+3. 用 `npx wrangler secret put FEISHU_APP_SECRET -c wrangler.local.jsonc` 存飞书 Secret，用 `npx wrangler secret put ADMIN_TOKEN -c wrangler.local.jsonc` 存至少 32 字符的随机管理员凭证。执行 `npx wrangler deploy -c wrangler.local.jsonc`。不要把真实配置复制回示例文件；本地开发使用忽略的 `.dev.vars`，格式见 `.env.example`。
 4. 飞书应用安全设置中添加精确回调 `https://你的服务/oauth/callback`。打开同服务 `/admin`，输入管理员凭证解锁；填写 HTTPS 根地址、固定文件夹完整链接及允许的扩展来源。扩展来源为 `chrome-extension://` 加 Chrome/Edge 扩展详情页各自 32 位 ID。两台电脑 ID 可以不同，分别列入。
 5. 管理页获取授权链接，用同一个飞书账号授权，返回刷新状态。服务实际枚举文件夹确认访问权，绑定该账号。为家里和公司分别生成一次性配对码（10 分钟有效、各只能用一次）。扩展便签设置填写同一个服务 HTTPS 地址及自己的配对码，同意仅此服务的可选联网权限。
 6. 先用非敏感测试文字完成下方真实验收，再正式记录。撤销设备在管理页进行；扩展“断开连接”必须获得服务端撤销确认，离线时会提示管理员处理。换机先撤销旧设备，再新配对。飞书授权失效只需在管理页重新授权同一账号，然后重试；设备令牌本身失效才需撤销并重新配对。

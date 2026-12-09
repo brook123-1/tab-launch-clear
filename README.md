@@ -1,49 +1,111 @@
-# Tab-Launch&Clear 3.1.0
+# Tab-Launch&Clear
 
-A local-first browser workspace: assign tabs, park a context, recall pages, and resume missing URLs.
+[简体中文](README.zh-CN.md)
 
-## What changed
+**A local-first Chrome and Microsoft Edge new-tab workspace: organize tabs by workspace, park and resume contexts safely, recall anything with `Ctrl/Cmd+K`, and keep daily notes with optional local folder backup or Feishu sync.**
 
-- Daily notes in a left drawer: work/personal paragraphs and tasks, autosave, history/search, timezone-aware archive and opt-in carry, multi-tab revision checks and recoverable backups.
-- Optional folder saving writes daily Markdown + JSON through File System Access, with permission recovery and external-change detection.
-- Optional Feishu service coordinates one document per day across devices, durable retries and non-destructive revision append. Real account setup and acceptance remain pending; local use needs no cloud account.
-- [Daily notes guide (Chinese)](docs/DAILY-NOTES.md), [optional Feishu setup](service/README.md), [3.1 verification](docs/VERIFICATION-3.1.md).
+Tab-Launch&Clear is a no-build, privacy-first Manifest V3 extension derived from [Tab Out](https://github.com/zarazhangrui/tab-out). Everything works completely offline in your browser with no account, server, telemetry, or external font/favicon requests required.
 
-- Workspace ownership belongs to each physical tab. Switch between current workspace, unassigned and all tabs.
-- Move selected tabs between workspaces or claim unassigned tabs from the current window.
-- Park saves a complete snapshot before closing assigned tabs; pinned tabs are protected by default.
-- Resume previews saved / already open / missing URLs, reuses eligible pages, and retries partial restores without duplicating successful pages.
-- Keep the latest 20 parked snapshots per workspace, alongside existing named Sessions.
-- Unified Recall searches all open tabs, shortcuts, saved and archived links, sessions, parked snapshots and 30 days of local history.
-- History drawer retains its seven-day view and can save an old page to the active workspace's reading queue.
-- Favicons use the browser's local API. Fonts use local fallbacks. The dashboard no longer makes automatic Google favicon/font requests.
-- Chinese, English and Japanese UI; no build, account or server required.
+## Core features
 
-## Install or update
+### 1. Workspace & tab context management
+- **Physical tab ownership**: Open tabs are assigned to isolated workspaces (`All`, `Inbox`, and your custom workspaces). Live tab IDs stay in `chrome.storage.session`, and context mutations are serialized in [the background worker](extension/background.js).
+- **Safe Park & Resume**:
+  - **Park** writes a full workspace snapshot (up to 500 tabs per operation, keeping the latest 20 snapshots per workspace) *before* closing assigned tabs. Pinned tabs and other workspaces' tabs are protected by default.
+  - **Resume** previews saved, already-open, and missing URLs, reuses eligible unassigned tabs without stealing from another workspace, and supports retrying partial failures without duplicating already-opened tabs.
+- **Bento domain cards & Quick Access**: Group open tabs by domain, detect duplicates (`2x`), clean inbox/count noise from titles, pin quick-launch shortcuts, save tabs to a reading queue, or define personal site groups in `config.local.js`.
+- **Named Sessions & 7-day History**: Save reusable URL collections (up to 200 URLs) and browse the last 7 days of browser history directly in a side drawer.
+- **Unified Recall (`Ctrl/Cmd+K`)**: Search across open tabs, quick shortcuts, saved/archived reading links, named sessions, parked snapshots, and 30 days of local browser history—plus instant web search.
+- **Day & Night themes + 3 languages**: Switch between Warm Paper (light) and Dark Slate (night) themes and English / Simplified Chinese / Japanese UI.
 
-Chrome loads `extension/`; Edge loads `edge/extension/`. Both builds are version `3.1.0`, requiring Chromium 112 or later (current Chrome/Edge recommended for folder APIs).
+### 2. Daily notes, floating pinboard & local backups
+- **Left Daily Notes drawer**: Separate **Work** and **Personal** sections with plain notes and checkable tasks, timezone-aware daily rollover (default `Asia/Shanghai`), calendar history with search, and selective carry-over of yesterday's unfinished tasks.
+- **Explicit Draft vs. Commit workflow**: Typing saves a recoverable local draft in IndexedDB (~350 ms debounce) without polluting exports or cloud sync; clicking **Save Note** (`Ctrl/Cmd+Enter`) or **Save edits** creates or updates a committed revision.
+- **Floating Pinboard (Document Picture-in-Picture)**: Pin important notes or tasks into an always-on-top mini window on desktop Chrome/Edge to check off tasks or draft edits while working elsewhere.
+- **Optional local folder backup**: Grant a normal folder via the browser's File System Access picker to automatically write readable daily `YYYY-MM-DD.md` files, structured `YYYY-MM-DD.json` backups, and an integrity `index.json`. Never overwrites externally edited Markdown silently.
 
-For an existing installation, update files **at the same folder path**, preserve `config.local.js`, then click **Reload** on `chrome://extensions` or `edge://extensions`. Keep the existing extension installed so its local data remains available.
+### 3. Optional multi-device Feishu sync (`service/`)
+- Disabled by default; local workspaces and daily notes need no cloud account.
+- If you want to aggregate daily notes from multiple computers into Feishu Docs (`YYYY-MM-DD 每日便签`), you can self-host the optional Cloudflare Worker + Durable Object coordinator in [service/](service/README.md).
+- Designed for non-destructive append-only revisions (new revisions prepend to the top of Work/Personal sections in red, system metadata in gray, old revisions preserved) so mobile edits in Feishu are never overwritten.
 
-This checkout is already the Windows project path. Reload the existing installation after updating; no uninstall, data reset, or script double-click is required. The earlier 3.0 preview's updater is not included in this checkout. Any future updater must use a CMD entry point with logs and a final pause, preserving config.local.js and user note directories.
+## Privacy & data boundaries
 
-## Behaviour and limits
+| Feature | Where data lives | Leaves your device? |
+| --- | --- | --- |
+| Workspaces, shortcuts, sessions, parked snapshots | Browser `chrome.storage.local` & `chrome.storage.session` | **No** (unless you export a JSON backup) |
+| Daily notes, drafts, pinboard metadata | Browser IndexedDB (`schema 1`) | **No** |
+| Local folder Markdown/JSON export | User-selected folder via File System Access API | **No** |
+| Browser favicons & UI fonts | Built-in `/_favicon/` API & system fonts | **No** (no Google Fonts/Favicon calls) |
+| Optional Feishu sync (`service/`) | Your self-hosted Cloudflare Worker + your Feishu Drive folder | **Only if explicitly paired & enabled** (committed notes only; excludes drafts, tabs, shortcuts, history) |
 
-Resume restores unique URLs to the current window. Snapshots record title, URL, pin state, order and original window metadata; this release does not reconstruct original window layout, duplicate copies, form values or scroll positions. Existing pages owned by a different workspace are never stolen.
+See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md) for details.
 
-Tab IDs live only in `chrome.storage.session`. URL ownership hints persist locally; after restart or extension reload only unambiguous matches recover automatically. Some browser startup timing can leave restored tabs unassigned; use Move tabs or Resume. Incognito and internal browser pages are excluded.
+## Architecture overview
 
-Park accepts up to 500 eligible tabs per operation and refuses oversized snapshots before closing anything. Named Sessions retain the prior 200-URL capture limit. Backup schema v3 covers workspaces, shortcuts, saved links, named sessions and parked snapshots, with v1/v2 import compatibility. Runtime IDs are never exported.
-
-## Development
-
-```sh
-node scripts/sync-edge.cjs
-node scripts/verify.cjs
+```mermaid
+flowchart LR
+    UI["New Tab UI (extension/ & edge/extension/)"] -->|"Serialized context ops"| BG["Background Worker (context-core.js)"]
+    BG -->|"Live tab ownership"| SS["chrome.storage.session"]
+    BG -->|"Workspaces, snapshots, shortcuts"| LS["chrome.storage.local"]
+    UI -->|"Notes & drafts (NotesStore)"| IDB["IndexedDB (notes & outbox)"]
+    UI -->|"Document PiP"| PIP["Floating Pinboard"]
+    IDB -->|"File System Access"| FS["Local Folder (.md / .json)"]
+    IDB -.->|"Optional explicit sync"| CF["Self-hosted Cloudflare Worker (service/)"]
+    CF -.->|"OAuth + append-only blocks"| FEI["Feishu Docs"]
 ```
 
-The shared modules are plain local scripts to preserve the original no-build architecture. Module responsibilities and data contracts are described in [architecture](docs/ARCHITECTURE-3.0.md) and the [notes decision](docs/DAILY-NOTES-DECISION.md). Run `node --test service/tests/*.test.mjs` separately for the optional service. Verification distinguishes browser tests from mocks; see [current report](docs/VERIFICATION-3.1.md).
+Further design notes: [Architecture 3.0](docs/ARCHITECTURE-3.0.md), [Daily Notes Guide (ZH)](docs/DAILY-NOTES.md), [Daily Notes Decision](docs/DAILY-NOTES-DECISION.md), and [Service Setup (ZH)](service/README.md).
 
-## License
+## Installation (Chrome & Microsoft Edge)
 
-Modified derivative of Tab Out under the included MIT LICENSE. Workspace data stays local. Notes stay local unless optional Feishu sync is explicitly connected; backup files are user-controlled.
+Requires **Chrome 112+** or **Microsoft Edge 112+** (latest desktop version recommended for Document Picture-in-Picture and File System Access).
+
+### Option A: Download a release ZIP (recommended for everyday users)
+1. Download the latest `Tab-out-Chrome-*.zip` or `Tab-out-Edge-*.zip` from [GitHub Releases](https://github.com/brook123-1/tab-launch-clear/releases).
+2. Extract the ZIP to a permanent folder that you will not move or delete (for example, `Documents\Tab-Launch-Clear`).
+3. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge) and enable **Developer mode**.
+4. Click **Load unpacked** and select the extracted `extension` folder (the one containing `manifest.json`).
+5. Open a new tab and confirm keeping the new tab page change if prompted.
+
+### Option B: Clone this repository
+```bash
+git clone https://github.com/brook123-1/tab-launch-clear.git
+```
+- In Chrome: load `extension/` via **Load unpacked** on `chrome://extensions`.
+- In Edge: load `edge/extension/` via **Load unpacked** on `edge://extensions` (Edge uses Bing for workspace command-center web search, while Chrome uses Google).
+
+### Updating an existing installation without losing data
+- **Do not uninstall** the existing extension (uninstalling removes `chrome.storage.local` and IndexedDB data).
+- Copy or pull updated files **into the exact same folder path**, preserving your own `config.local.js` if present.
+- Click **Reload** on `chrome://extensions` or `edge://extensions`.
+- Export backups periodically from the dashboard (**Backup**) and inside Daily Notes settings.
+
+## Development & verification
+
+This project intentionally has **no build step** and **no npm runtime dependencies** for the browser extension. Any Node.js 20+ or 22+ runtime can run the entire test suite:
+
+```bash
+# Sync shared Chrome sources -> Edge (preserves Edge manifest & config.local.js)
+node scripts/sync-edge.cjs
+
+# Run syntax, manifest, local-asset, parity, and 51 unit/DOM tests
+node scripts/verify.cjs
+
+# Run 21 optional Feishu coordinator service unit tests
+node --test service/tests/*.test.mjs
+```
+
+See [Verification 3.0](docs/VERIFICATION-3.0.md) and [Verification 3.1](docs/VERIFICATION-3.1.md) for manual browser smoke checklists.
+
+## Behaviour limits
+
+- Resume restores unique URLs into the current window; it does not reconstruct multi-window geometry, duplicate tabs, form inputs, or scroll positions.
+- Park accepts up to 500 eligible tabs per operation; Named Sessions capture up to 200 URLs.
+- Incognito windows and internal `chrome://` / `edge://` pages are excluded.
+- Because `tabId` values change across browser restarts, automatic workspace recovery after a restart relies on unambiguous URL hints; ambiguous URLs stay unassigned for manual placement.
+
+## License & acknowledgments
+
+- Licensed under the [MIT License](LICENSE).
+- Built upon [Tab Out](https://github.com/zarazhangrui/tab-out) by Zara Zhang (`Copyright (c) 2026 Zara Zhang`). All redistributed copies must preserve the included `LICENSE`.

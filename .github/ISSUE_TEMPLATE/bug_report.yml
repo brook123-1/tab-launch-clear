@@ -1,0 +1,51 @@
+name: Bug report
+description: Report reproducible unexpected behaviour in Tab-Launch&Clear
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Please do **not** paste tokens, cookies, Feishu App Secrets, personal notes,
+        `config.local.js`, or `wrangler.local.jsonc` values.
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser & edition
+      options:
+        - Google Chrome (extension/)
+        - Microsoft Edge (edge/extension/)
+        - Optional Feishu Sync Service (service/)
+        - Other Chromium browser
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Extension / Browser version
+      placeholder: "e.g., Tab-Launch&Clear 3.1.0 on Chrome 131"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps in a fresh or isolated profile.
+      placeholder: |
+        1. Open a new tab...
+        2. Click...
+        3. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs. actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized console or verification output (optional)
+      description: Output from `node scripts/verify.cjs` or sanitized DevTools error messages.
+      render: text

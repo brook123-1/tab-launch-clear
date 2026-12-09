@@ -1,0 +1,21 @@
+title = "Tab-Launch&Clear secret scanning configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Documentation placeholders and unit test fixtures are not real credentials"
+condition = "AND"
+paths = [
+  '''^service/tests/''',
+  '''^service/wrangler\.jsonc$''',
+  '''^README(?:\.zh-CN)?\.md$''',
+  '''^PRIVACY\.md$''',
+  '''^SECURITY\.md$'''
+]
+regexes = [
+  '''cli_REPLACE_ME''',
+  '''replace-with-one-stable-random-collection-id''',
+  '''replace-with-''',
+  '''access-new|refresh-new|folder123'''
+]

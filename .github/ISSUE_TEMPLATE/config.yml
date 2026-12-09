@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/brook123-1/tab-launch-clear/security/advisories/new
+    about: Please report security, token, or injection issues privately instead of opening a public issue.
