@@ -31,9 +31,34 @@ export function blockFingerprint(block) {
   const copy = { ...block }; delete copy.block_id; delete copy.parent_id;
   return stable(copy);
 }
-export function textBlock(text, kind = 'text', done = false) {
+// Feishu Docx FontColor enum: 1 red, 7 gray.
+export const FEISHU_TEXT_COLOR = Object.freeze({ user: 1, system: 7 });
+
+function textRunElements(content, style) {
+  const characters = Array.from(content), elements = [];
+  for (let at = 0; at < characters.length; at += 1000) {
+    const text_run = { content: characters.slice(at, at + 1000).join('') };
+    if (style && Object.keys(style).length) text_run.text_element_style = { ...style };
+    elements.push({ text_run });
+  }
+  return elements;
+}
+
+export function textBlockFromRuns(runs, kind = 'text', done = false) {
   const field = kind === 'task' ? 'todo' : kind === 'heading' ? 'heading2' : 'text';
-  const characters = Array.from(text), elements = [];
-  for (let at = 0; at < characters.length; at += 1000) elements.push({ text_run: { content: characters.slice(at, at + 1000).join('') } });
+  const elements = runs.flatMap(run => textRunElements(run.content, run.style));
   return { block_type: field === 'todo' ? 17 : field === 'heading2' ? 4 : 2, [field]: { elements, style: field === 'todo' ? { done } : {} } };
+}
+
+export function textBlock(text, kind = 'text', done = false) {
+  return textBlockFromRuns([{ content: text }], kind, done);
+}
+
+export function addSyncMetadata(block, details, marker) {
+  const content = block.todo || block.text;
+  content.elements.push(
+    ...textRunElements(`\n${details}`, { text_color: FEISHU_TEXT_COLOR.system, italic: true }),
+    ...textRunElements(marker, { text_color: FEISHU_TEXT_COLOR.system, italic: true, inline_code: true }),
+  );
+  return block;
 }

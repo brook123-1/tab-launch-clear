@@ -43,6 +43,23 @@ Chrome **155.0.8059.40**，Edge **155.0.4283.45**，实际 MV3 新标签页，�
 
 Windows 中文输入法候选窗口、真实跨午夜连续输入与长时间睡眠唤醒未做人工耐久验收。实现处理 compositionstart/end、保留原日期与稳定 textarea；自动化模拟组合事件已通过，但不能冒充真人输入法候选操作。实际浏览器的撤销/选区测试已通过。
 
+## 2026-10-18：置顶便签板
+
+- `node scripts/sync-edge.cjs` 已将新增的共享置顶模块及便签改动同步至 Edge；Edge 独立 manifest 身份和本机配置保留。
+- `node scripts/verify.cjs`：51 项通过，0 失败；`node --test service/tests/*.test.mjs`：21 项通过，0 失败。
+- Chrome 与 Edge 桌面版均在独立临时测试 profile 中做了真实扩展页验证：从便签记录打开 Document Picture-in-Picture 浮窗、编辑原记录、勾选待办、关闭浮窗后回到对应日期/记录，并取消置顶；验证数据保存在原 IndexedDB 记录中。
+- 置顶面板排版复测：两浏览器中标题栏约 41 CSS px；随记完成控件与空状态均确实隐藏；100 字符正文编辑区从约 85 px 缩至 32 px；待办仍显示完成控件；无置顶记录时空状态约 38 px，不再撑满列表。
+- 置顶 ID 仅保存在本机 IndexedDB 的 UI 元数据中，不进入便签 revision、同步 outbox、备份或飞书内容；未增加扩展权限，也未提升版本号。关闭来源浏览器页时，浏览器会同时关闭该浮窗。
+- 以上是本机桌面 Chrome/Edge 的实测；其他 Chromium 衍生浏览器及移动端是否暴露 Document Picture-in-Picture API，尚未逐一验收。
+
+## 2026-10-19：明确提交便签草稿
+
+- 新建输入与已有正文编辑现在先写入 IndexedDB 的本机 `meta` 草稿；只有点击“记下来”/“保存修改”才写入正式 entries 与 outbox。完成勾选、删除等独立操作不会捎带提交正文草稿。
+- 置顶浮窗也采用同一规则；点击“保存修改”才提交正文。关闭/取消置顶会将可恢复草稿转回侧栏；草稿不进入 Markdown/JSON 日档、导出备份或飞书。
+- `node scripts/sync-edge.cjs`、`node scripts/verify.cjs`：51 项通过；`node --test service/tests/*.test.mjs`：21 项通过；`node --check scripts/browser-notes-smoke.cjs` 通过。
+- `scripts/browser-notes-smoke.cjs` 已扩展覆盖新建草稿、提交前 entries/outbox 不变、刷新恢复、浮窗草稿保存/返回侧栏及显式提交；本轮未运行真实 Chrome/Edge 自动化：本机未发现 Playwright 模块。故 UI 行为仍需用户重载扩展后实测。
+- 本次仅更新扩展代码与说明；未提升版本号、制作 ZIP 或部署 Worker。
+
 ## 复现
 
 扩展本体无需 npm 安装。可选浏览器自动化：在开发目录外安装 playwright-core，指定模块路径，然后逐个运行（不要并发操作原生目录弹窗）：

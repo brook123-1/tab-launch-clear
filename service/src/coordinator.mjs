@@ -1,4 +1,4 @@
-import { ServiceError, fail, hash, randomToken, uuid, stable, validDate, identifier, normalizeEntry, blockText, blockFingerprint, textBlock } from './shared.mjs';
+import { ServiceError, fail, hash, randomToken, uuid, stable, validDate, identifier, normalizeEntry, blockText, blockFingerprint, textBlock, textBlockFromRuns, addSyncMetadata, FEISHU_TEXT_COLOR } from './shared.mjs';
 
 const LEASE_MS = 120000;
 const PAIR_MS = 600000;
@@ -180,6 +180,19 @@ export class Coordinator {
         }
       }
     }
+    const readingNote = '阅读说明：各分区靠前的内容优先显示最新修订；斜体辅助行是更新时间、设备与同步校验码。历史版本保留，服务不会覆盖飞书中手动修改的内容。';
+    if (!day.readingNoteId) {
+      const blocks = await this.feishu.blocks(token, day.documentId), found = blocks.filter(x => x.block_type === 2 && blockText(x) === readingNote);
+      if (found.length > 1) fail('AMBIGUOUS_LAYOUT', '发现重复的阅读说明，请管理员确认。', 409);
+      if (found.length === 1) { day.readingNoteId = found[0].block_id; await this.commit(lease, tx => tx.put('day:' + date, day)); }
+      else {
+        const block = textBlock(readingNote);
+        const operation = await this.writeIntent(lease, { kind: 'section', date, documentId: day.documentId, section: 'readingNote', marker: readingNote, block });
+        const added = await this.send(lease, () => this.feishu.append(token, day.documentId, block, 0, operation.clientToken));
+        day.readingNoteId = added.block_id;
+        await this.commit(lease, async tx => { await tx.put('day:' + date, day); await tx.delete('operation'); });
+      }
+    }
     return day;
   }
   documentUrl(id) { return 'https://www.feishu.cn/docx/' + encodeURIComponent(id); }
@@ -199,7 +212,7 @@ export class Coordinator {
       await this.feishu.files(token, config.folderToken);
       fail('REMOTE_RESULT_UNKNOWN', '新建文档结果未确认，请在管理页核对文件夹后绑定文档或明确重试。', 409, { status: 'pending', date: operation.date });
     }
-    const blocks = await this.feishu.blocks(token, operation.documentId), found = blocks.filter(x => operation.kind === 'section' ? x.block_type === 4 && blockText(x) === operation.marker : blockText(x).includes(operation.marker));
+    const blocks = await this.feishu.blocks(token, operation.documentId), found = blocks.filter(x => operation.kind === 'section' ? x.block_type === operation.block?.block_type && blockText(x) === operation.marker : blockText(x).includes(operation.marker));
     if (found.length !== 1) fail('REMOTE_RESULT_UNKNOWN', '写入结果未确认，请在管理页核对飞书原文后处理。', 409, { status: 'pending', date: operation.date });
     if (operation.kind === 'section') {
       const day = await this.storage.get('day:' + operation.date); day[operation.section + 'Id'] = found[0].block_id;
@@ -233,17 +246,27 @@ export class Coordinator {
       const day = await this.day(entry.date, token, lease), blocks = await this.feishu.blocks(token, day.documentId);
       const root = blocks.find(x => x.block_id === day.documentId);
       if (!root || !Array.isArray(root.children) || !root.children.includes(day.workId) || !root.children.includes(day.personalId)) fail('REMOTE_CHANGED', '飞书分区已移动或删除，已暂停自动写入。', 409, { status: 'conflict' });
-      const marker = '记录 ' + (await hash(this.env.COLLECTION_ID + ':' + entry.deviceId + ':' + entry.id + ':' + entry.revision)).slice(0, 12);
-      const prefix = entry.deleted ? '【已删除记录】' : old ? '【修订 ' + entry.revision + '，原记录保留】' : '';
-      const carry = entry.carriedTo.length ? '\n已顺延至：' + entry.carriedTo.join('、') : '';
-      const source = entry.source ? '\n顺延自：' + entry.source.date : '';
+      const marker = '校验码 ' + (await hash(this.env.COLLECTION_ID + ':' + entry.deviceId + ':' + entry.id + ':' + entry.revision)).slice(0, 12);
+      const prefix = entry.deleted ? '【已删除 · 修订 ' + entry.revision + '】' : old ? '【最新修订 ' + entry.revision + ' · 旧版本保留】' : '';
       // The owning device archives by its configured timezone; never reinterpret
       // the entry date in a different server timezone.
-      const state = entry.type !== 'task' ? '' : entry.done ? '【已完成】' : entry.carriedTo.length ? '【已转入】' : entry.archivedAtDate ? '【已过期】' : '【进行中】';
+      const state = entry.deleted || entry.type !== 'task' ? '' : entry.carriedTo.length ? '【已转入】' : entry.archivedAtDate && !entry.done ? '【已过期】' : '';
       const time = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(entry.updatedAt));
-      const block = textBlock(prefix + state + entry.text + carry + source + '\n' + time + ' · ' + device.deviceName + ' · ' + marker, entry.deleted ? 'text' : entry.type, entry.done);
+      const metadata = `${time} · ${device.deviceName} · `;
+      const systemStyle = { text_color: FEISHU_TEXT_COLOR.system };
+      const authoredStyle = { text_color: FEISHU_TEXT_COLOR.user };
+      const runs = [];
+      if (prefix) runs.push({ content: prefix, style: systemStyle });
+      if (state) runs.push({ content: state, style: systemStyle });
+      runs.push({ content: entry.text, style: authoredStyle });
+      if (entry.carriedTo.length) runs.push({ content: '\n已顺延至：' + entry.carriedTo.join('、'), style: systemStyle });
+      if (entry.source) runs.push({ content: '\n顺延自：' + entry.source.date, style: systemStyle });
+      const block = addSyncMetadata(textBlockFromRuns(runs, entry.deleted ? 'text' : entry.type, entry.done), metadata, marker);
       const operation = await this.writeIntent(lease, { kind: 'note', date: entry.date, documentId: day.documentId, documentUrl: day.documentUrl, marker, block, entry, entryHash });
-      const index = entry.section === 'work' ? root.children.indexOf(day.personalId) : -1;
+      // Insert each new/current revision immediately after its category heading.
+      // Previous blocks remain below it as an append-only audit trail.
+      const sectionId = entry.section === 'work' ? day.workId : day.personalId;
+      const index = root.children.indexOf(sectionId) + 1;
       const added = await this.send(lease, () => this.feishu.append(token, day.documentId, block, index, operation.clientToken));
       const actual = await this.feishu.getBlock(token, day.documentId, added.block_id);
       if (blockText(actual) !== blockText(block) || Boolean(actual.todo?.style?.done) !== Boolean(block.todo?.style?.done)) fail('REMOTE_CHANGED', '飞书内容在写入后发生修改，请核对原文。', 409, { status: 'conflict' });

@@ -75,7 +75,10 @@ test('concurrent devices coordinate one daily document and both sections via dur
   release(); await homeSync;
   await f.core.sync({ ...entry('b', 'office'), section: 'personal' }, officeDevice);
   assert.equal(f.api.creates, 1); const doc = [...f.api.docs.values()][0];
-  assert.equal(doc.children.length, 4); assert.equal(doc.title, '2026-10-16 每日便签'); assert.equal(blockText(doc.blocks.get(doc.children[0])), '工作事项'); assert.equal(blockText(doc.blocks.get(doc.children[2])), '个人随记');
+  assert.equal(doc.children.length, 5); assert.equal(doc.title, '2026-10-16 每日便签');
+  const visible = doc.children.map(id => doc.blocks.get(id));
+  assert.match(blockText(visible[0]), /^阅读说明：/);
+  assert.equal(blockText(visible[1]), '工作事项'); assert.equal(blockText(visible[3]), '个人随记');
 });
 test('document response lost: new coordinator reconciles durable intent instead of creating again', async () => {
   const f = await fixture(); f.api.failCreate = 'after'; await assert.rejects(f.core.sync(entry(), f.device));
@@ -98,23 +101,65 @@ test('block response lost: stable marker recovers one write with no duplicate', 
   const count = f.api.appends, result = await f.core.sync(entry('entry1', 'home', 2, '会议调整'), f.device);
   assert.equal(result.revision, 2); assert.equal(f.api.appends, count);
 });
+test('reading guidance recovers a lost append without duplicating its block', async () => {
+  const f = await fixture(), append = f.api.append.bind(f.api); let simulated = false;
+  f.api.append = async (...args) => {
+    if (!simulated && blockText(args[2]).startsWith('阅读说明：')) { simulated = true; f.api.failAppend = 'after'; }
+    return append(...args);
+  };
+  await assert.rejects(f.core.sync(entry(), f.device));
+  assert.equal((await f.store.get('operation')).section, 'readingNote');
+  await f.core.sync(entry(), f.device);
+  const doc = [...f.api.docs.values()][0], notes = [...doc.blocks.values()].filter(block => blockText(block).startsWith('阅读说明：'));
+  assert.equal(notes.length, 1);
+});
 test('mobile text and checkbox edits are preserved and block next local revision', async () => {
   const f = await fixture(), first = await f.core.sync(entry(), f.device), doc = f.api.docs.get(first.documentId);
   const remote = doc.blocks.get(first.blockId); remote.todo.elements[0].text_run.content = '手机追加的重要信息'; remote.todo.style.done = true;
   const before = f.api.appends;
   await assert.rejects(f.core.sync(entry('entry1', 'home', 2, '电脑修改'), f.device), e => e.code === 'REMOTE_CHANGED' && e.details.remoteText.includes('手机追加'));
-  assert.equal(f.api.appends, before); assert.equal(blockText(remote), '手机追加的重要信息'); assert.equal(remote.todo.style.done, true);
+  assert.equal(f.api.appends, before); assert.ok(blockText(remote).includes('手机追加的重要信息')); assert.equal(remote.todo.style.done, true);
   await f.core.resolve({ action: 'allow-append', deviceId: 'home', entryId: 'entry1', confirmPreserveRemote: true });
   const next = await f.core.sync(entry('entry1', 'home', 2, '电脑修改'), f.device);
-  assert.notEqual(next.blockId, first.blockId); assert.equal(blockText(remote), '手机追加的重要信息');
+  assert.notEqual(next.blockId, first.blockId); assert.ok(blockText(remote).includes('手机追加的重要信息'));
 });
-test('new revisions append; repeat is idempotent; stale revisions and changed same-revision payload rejected', async () => {
+test('new revisions appear first within their category; repeat is idempotent; stale revisions rejected', async () => {
   const f = await fixture(), first = await f.core.sync(entry(), f.device);
   const second = await f.core.sync(entry('entry1', 'home', 2, '新版'), f.device), count = f.api.appends;
   assert.notEqual(first.blockId, second.blockId); assert.ok(f.api.docs.get(first.documentId).blocks.has(first.blockId));
+  const doc = f.api.docs.get(first.documentId), root = doc.children.map(id => doc.blocks.get(id));
+  const workIndex = root.findIndex(block => block.block_type === 4 && blockText(block) === '工作事项');
+  assert.equal(root[workIndex + 1].block_id, second.blockId);
+  const metaRuns = root[workIndex + 1].todo.elements.slice(-2).map(element => element.text_run);
+  assert.equal(metaRuns[0].text_element_style.italic, true); assert.equal(metaRuns[0].text_element_style.text_color, 7);
+  assert.equal(metaRuns[1].text_element_style.italic, true); assert.equal(metaRuns[1].text_element_style.text_color, 7);
+  assert.equal(metaRuns[1].text_element_style.inline_code, true);
+  assert.match(metaRuns[1].content, /^校验码 [a-f0-9]{12}$/);
+  const revisionRuns = root[workIndex + 1].todo.elements.slice(0, 2).map(element => element.text_run);
+  assert.equal(revisionRuns[0].content, '【最新修订 2 · 旧版本保留】');
+  assert.equal(revisionRuns[0].text_element_style.text_color, 7);
+  assert.equal(revisionRuns[1].content, '新版'); assert.equal(revisionRuns[1].text_element_style.text_color, 1);
   assert.deepEqual(await f.core.sync(entry('entry1', 'home', 2, '新版'), f.device), second); assert.equal(f.api.appends, count);
   await assert.rejects(f.core.sync(entry(), f.device), e => e.code === 'STALE_REVISION');
   await assert.rejects(f.core.sync(entry('entry1', 'home', 2, 'different'), f.device), e => e.code === 'REVISION_CONFLICT');
+});
+test('system-generated task state and carry labels are gray while authored text is red', async () => {
+  const f = await fixture(); await f.core.sync(entry(), f.device);
+  const revised = {
+    ...entry('entry1', 'home', 2, '已完成的手写事项'), done: true,
+    carriedTo: ['2026-10-17'], source: { id: 'origin', deviceId: 'home', date: '2026-10-15' },
+  };
+  const result = await f.core.sync(revised, f.device);
+  const block = f.api.docs.get(result.documentId).blocks.get(result.blockId);
+  const runs = block.todo.elements.map(element => element.text_run);
+  assert.equal(block.todo.style.done, true);
+  assert.equal(runs[0].content, '【最新修订 2 · 旧版本保留】'); assert.equal(runs[0].text_element_style.text_color, 7);
+  assert.equal(runs[1].content, '【已转入】'); assert.equal(runs[1].text_element_style.text_color, 7);
+  assert.equal(runs[2].content, '已完成的手写事项'); assert.equal(runs[2].text_element_style.text_color, 1);
+  assert.equal(runs[3].content, '\n已顺延至：2026-10-17'); assert.equal(runs[3].text_element_style.text_color, 7);
+  assert.equal(runs[4].content, '\n顺延自：2026-10-15'); assert.equal(runs[4].text_element_style.text_color, 7);
+  assert.equal(runs[5].text_element_style.text_color, 7); assert.equal(runs[5].text_element_style.italic, true);
+  assert.equal(runs[6].text_element_style.text_color, 7); assert.equal(runs[6].text_element_style.inline_code, true);
 });
 test('OAuth state is one use and expires; wrong account never replaces owner', async () => {
   const f = await fixture(), start = await f.core.startOAuth(), url = new URL(start.authorizationUrl), state = url.searchParams.get('state');
@@ -152,7 +197,8 @@ test('date link uses fixed day mapping after cloud rename; carry and archived me
   const first = await f.core.sync(note, f.device); f.api.docs.get(first.documentId).title = '用户已改名';
   const next = await f.core.sync({ ...note, revision: 2, done: true }, f.device);
   assert.equal(next.documentId, first.documentId); assert.equal(f.api.creates, 1); assert.equal((await f.core.daily(note.date)).documentUrl, first.documentUrl);
-  const body = blockText(f.api.docs.get(next.documentId).blocks.get(next.blockId)); assert.ok(body.includes('已完成')); assert.ok(body.includes('2026-10-17'));
+  const updated = f.api.docs.get(next.documentId).blocks.get(next.blockId); const body = blockText(updated);
+  assert.equal(updated.todo.style.done, true); assert.ok(body.includes('2026-10-17'));
 });
 test('Feishu adapter pins pages to one revision and uses exact official request fields', async () => {
   const calls = [], fakeFetch = async (url, init) => {
@@ -176,6 +222,10 @@ test('no tokens in admin status or public errors; admin endpoints require secret
   assert.ok(!JSON.stringify(status).includes(f.token)); assert.ok(!JSON.stringify(status).includes('accessToken'));
   assert.equal((await handle(request('/admin/status', f.token), f.core)).status, 401);
   const denied = await handle(request('/admin/status', env.ADMIN_TOKEN), f.core); assert.equal(denied.status, 200);
+  f.core.feishu.networkDiagnostics = async () => ({ probes: [{ target: 'feishu_open_api', reachable: true, httpStatus: 401 }] });
+  assert.equal((await handle(request('/admin/network-check', f.token), f.core)).status, 401);
+  const network = await handle(request('/admin/network-check', env.ADMIN_TOKEN), f.core);
+  assert.deepEqual(await network.json(), { probes: [{ target: 'feishu_open_api', reachable: true, httpStatus: 401 }] });
   const bad = await handle(request('/sync', f.token, { entry: { ...entry(), text: 'x'.repeat(140000) } }), f.core); assert.equal(bad.status, 413); assert.ok(!(await bad.text()).includes('app-secret'));
 });
 

@@ -34,6 +34,7 @@ export async function handle(request, core) {
     if (path.startsWith('/admin/')) {
       await core.requireAdmin(request); await core.rate('admin', 120);
       if (path === '/admin/status' && request.method === 'GET') return json(await core.status(), 200, cors);
+      if (path === '/admin/network-check' && request.method === 'GET') return json(await core.feishu.networkDiagnostics(), 200, cors);
       if (request.method !== 'POST') fail('METHOD_NOT_ALLOWED', '请求方法不支持。', 405);
       const input = await readJson(request);
       if (path === '/admin/config') return json(await core.configure(input), 200, cors);

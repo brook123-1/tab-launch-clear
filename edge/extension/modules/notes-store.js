@@ -84,6 +84,20 @@
     if (typeof value !== 'string' || !value || value.length > 240 || value.includes('\u0000') || ['__proto__', 'constructor', 'prototype'].includes(value)) throw core.problem('Invalid notes metadata key');
     return value;
   }
+  function metaKey(value) {
+    const name = key(value);
+    if (['device', 'settings'].includes(name)) throw core.problem('Use the device/settings update methods');
+    return name;
+  }
+  function composerDraftKey(date, section) {
+    if (!core.validDate(date) || !['work', 'personal'].includes(section)) throw core.problem('Invalid composer draft location');
+    return `draft:composer:${date}:${section}`;
+  }
+  function entryDraftKey(id, surface) {
+    core.identifier(id, 'note id');
+    if (!['panel', 'pinboard'].includes(surface)) throw core.problem('Invalid note draft surface');
+    return `draft:entry:${id}:${surface}`;
+  }
   function init() {
     if (initPromise) return initPromise;
     initPromise = transaction(['meta'], 'readwrite', (stores, req, done) => {
@@ -101,11 +115,43 @@
   }
   async function getMeta(value) { await init(); return transaction(['meta'], 'readonly', (stores, req, done) => req(stores.meta.get(key(value)), row => done(row?.value))); }
   async function setMeta(value, data) {
-    key(value);
-    if (['device', 'settings'].includes(value)) throw core.problem('Use the device/settings update methods');
+    metaKey(value);
     await init();
     await transaction(['meta'], 'readwrite', stores => stores.meta.put({ key: value, value: data }));
     broadcast('meta', { key: value });
+  }
+  async function deleteMeta(value) {
+    metaKey(value);
+    await init();
+    await transaction(['meta'], 'readwrite', stores => stores.meta.delete(value));
+    broadcast('meta', { key: value });
+  }
+  async function getPinnedNotes() {
+    await init();
+    return transaction(['meta'], 'readonly', (stores, req, done) => req(stores.meta.get('pinnedNotes'), row => {
+      const values = Array.isArray(row?.value) ? row.value : [];
+      const valid = values.filter(value => typeof value === 'string' && value.length > 0 && value.length <= 240 &&
+        !value.includes('\u0000') && !['__proto__', 'constructor', 'prototype'].includes(value));
+      done([...new Set(valid)]);
+    }));
+  }
+  async function updatePinnedNotes(id, pinned) {
+    core.identifier(id, 'note id');
+    if (typeof pinned !== 'boolean') throw core.problem('Invalid pinned note state');
+    await init();
+    const result = await transaction(['meta'], 'readwrite', (stores, req, done) => req(stores.meta.get('pinnedNotes'), row => {
+      const values = Array.isArray(row?.value) ? row.value : [];
+      const valid = values.filter(value => typeof value === 'string' && value.length > 0 && value.length <= 240 &&
+        !value.includes('\u0000') && !['__proto__', 'constructor', 'prototype'].includes(value));
+      const ids = new Set(valid);
+      if (pinned) ids.add(id); else ids.delete(id);
+      const next = [...ids];
+      if (next.length) stores.meta.put({ key: 'pinnedNotes', value: next });
+      else stores.meta.delete('pinnedNotes');
+      done(next);
+    }));
+    broadcast('meta', { key: 'pinnedNotes' });
+    return result;
   }
   const getSettings = () => getMeta('settings');
   const getDevice = () => getMeta('device');
@@ -149,16 +195,32 @@
   }
   async function create(input) {
     await init();
-    const result = await transaction(['entries', 'outbox', 'meta'], 'readwrite', (stores, req, done) => req(stores.meta.get('device'), row => req(stores.meta.get('settings'), settings => {
+    const entryId = input.id == null ? root.crypto.randomUUID() : core.identifier(input.id, 'note id');
+    const clearDraftKey = input.clearDraftKey == null ? null : metaKey(input.clearDraftKey);
+    const result = await transaction(['entries', 'outbox', 'meta'], 'readwrite', (stores, req, done) => req(stores.meta.get('device'), row => req(stores.meta.get('settings'), settings => req(stores.entries.get(entryId), existing => {
+      if (existing) {
+        owned(existing, row.value.id);
+        const expected = { date: input.date || core.today(settings.value.timeZone), section: input.section || row.value.defaultSection,
+          type: input.type || 'text', text: input.text ?? '' };
+        if (['date', 'section', 'type', 'text'].some(name => existing[name] !== expected[name])) {
+          throw core.problem('This draft ID already belongs to a different note; the draft was preserved', 'IDEMPOTENCY_CONFLICT');
+        }
+        if (clearDraftKey) stores.meta.delete(clearDraftKey);
+        done(core.normaliseEntry(existing));
+        return;
+      }
       const timestamp = now();
-      const entry = core.normaliseEntry({ id: root.crypto.randomUUID(), deviceId: row.value.id, date: input.date || core.today(settings.value.timeZone),
+      const entry = core.normaliseEntry({ id: entryId, deviceId: row.value.id, date: input.date || core.today(settings.value.timeZone),
         section: input.section || row.value.defaultSection, type: input.type || 'text', text: input.text ?? '', done: false,
         deleted: false, revision: 1, createdAt: timestamp, updatedAt: timestamp, source: null, carriedTo: [] });
-      stores.entries.add(entry); queued(stores, entry); done(entry);
-    })));
+      stores.entries.add(entry); queued(stores, entry);
+      if (clearDraftKey) stores.meta.delete(clearDraftKey);
+      done(entry);
+    }))));
     broadcast('entries', { date: result.date, id: result.id }); return result;
   }
-  async function mutate(id, expected, change) {
+  async function mutate(id, expected, change, clearDraftKey = null) {
+    if (clearDraftKey != null) clearDraftKey = metaKey(clearDraftKey);
     core.identifier(id); await init();
     const result = await transaction(['entries', 'outbox', 'meta'], 'readwrite', (stores, req, done) => req(stores.meta.get('device'), row => {
       req(stores.entries.get(id), existing => {
@@ -168,15 +230,16 @@
         const next = core.normaliseEntry(merged);
         if (existing.carryKey) next.carryKey = existing.carryKey;
         stores.entries.put(next); queued(stores, next); done(core.normaliseEntry(next));
+        if (clearDraftKey) stores.meta.delete(clearDraftKey);
       });
     }));
     broadcast('entries', { date: result.date, id: result.id }); return result;
   }
-  function update(id, patch, expectedRevision) {
+  function update(id, patch, expectedRevision, options = {}) {
     if (!patch || typeof patch !== 'object' || Array.isArray(patch) || Object.keys(patch).some(name => !['text', 'done', 'section', 'type'].includes(name))) return Promise.reject(core.problem('Only note text, type, section and completion can be edited'));
-    return mutate(id, expectedRevision, () => patch);
+    return mutate(id, expectedRevision, () => patch, options?.clearDraftKey);
   }
-  const softDelete = (id, expectedRevision) => mutate(id, expectedRevision, () => ({ deleted: true }));
+  const softDelete = (id, expectedRevision, options = {}) => mutate(id, expectedRevision, () => ({ deleted: true }), options?.clearDraftKey);
   const undoDelete = id => mutate(id, undefined, () => ({ deleted: false }));
   async function carry(id, targetDate) {
     core.identifier(id);
@@ -351,6 +414,6 @@
   }
   return Object.freeze({ DB_NAME, SCHEMA, init, getSettings, updateSettings: patch => updatePreferences('settings', patch),
     getDevice, updateDevice: patch => updatePreferences('device', patch), list, getEntry, create, update, carry, rollover, softDelete,
-    undoDelete, pending, ack, updateQueue, getMeta, setMeta, getHandle, setHandle, acquireLease, releaseLease,
+    undoDelete, pending, ack, updateQueue, getMeta, setMeta, deleteMeta, composerDraftKey, entryDraftKey, getPinnedNotes, updatePinnedNotes, getHandle, setHandle, acquireLease, releaseLease,
     subscribe, exportBackup, importBackup });
 });

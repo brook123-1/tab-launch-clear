@@ -5,13 +5,19 @@
     notes_title: ['每日便签', 'Daily notes', '毎日のメモ'], notes_entry: ['今日便签', 'Today’s notes', '今日のメモ'],
     notes_subtitle: ['留下一点，接着生活。', 'A little space for your day.', '今日を、少し残す。'],
     notes_today: ['回到今天', 'Today', '今日へ'], notes_history: ['历史', 'History', '履歴'],
-    notes_settings: ['设置', 'Settings', '設定'], notes_close: ['收起便签', 'Close notes', 'メモを閉じる'],
+    notes_settings: ['设置', 'Settings', '設定'], notes_close: ['收起', 'Close', '閉じる'],
     notes_pin: ['固定展开', 'Keep open', '開いたまま'], notes_unpin: ['取消固定', 'Unpin', '固定を解除'],
     notes_work: ['工作事项', 'Work', '仕事'], notes_personal: ['个人随记', 'Personal', '個人'],
     notes_text: ['随记', 'Note', 'メモ'], notes_task: ['待办', 'Task', 'タスク'],
     notes_placeholder_work: ['下一件事，或今天的工作记录…', 'What’s next, or a note about work…', '次の仕事、今日の記録…'],
     notes_placeholder_personal: ['几句话，一个念头，留在这里…', 'A thought, a few words, a little reminder…', '思いつきや、ちょっとした覚え書き…'],
     notes_add: ['记下来', 'Add', '追加'], notes_empty: ['今天，慢慢写。', 'Make a little room for today.', '今日を少しずつ。'],
+    notes_draft_hint: ['未提交内容只作为本机草稿；点击“记下来”后才进入本地归档和飞书同步。', 'Unsubmitted text stays as a local draft. “Add” commits it to your archive and Feishu sync.', '未送信の文章はこの端末の下書きです。「追加」を押すと保存・同期されます。'],
+    notes_draft_only: ['有未提交草稿 · 仅保存在本机', 'Unsubmitted draft · saved only on this device', '未送信の下書き · この端末のみ'],
+    notes_save_changes: ['保存修改', 'Save changes', '変更を保存'], notes_discard_changes: ['放弃修改', 'Discard', '変更を破棄'],
+    notes_delete_unsaved_confirm: ['这条记录有未提交修改。删除会丢弃这些修改，继续吗？', 'This note has unsaved edits. Deleting it will discard them. Continue?', '未保存の変更があります。削除すると破棄されます。続けますか？'],
+    notes_save_before_carry: ['这条记录有未提交修改，请先保存或放弃修改再带入今天。', 'Save or discard these edits before carrying this note to today.', '今日へ引き継ぐ前に変更を保存するか破棄してください。'],
+    notes_composition_wait: ['请先完成输入法组合输入，再切换页面。', 'Finish text composition before changing views.', '文字入力を確定してから画面を切り替えてください。'],
     notes_readonly: ['历史便签 · 只读', 'History · read only', '履歴 · 閲覧のみ'], notes_edit_history: ['编辑这一天', 'Edit this day', 'この日を編集'],
     notes_finish_edit: ['完成编辑', 'Finish editing', '編集を終了'], notes_carry: ['带入今天', 'Bring to today', '今日へ引き継ぐ'],
     notes_carried: ['已转入 {date}', 'Carried to {date}', '{date} へ引き継ぎ済み'],
@@ -33,7 +39,9 @@
     notes_cloud_auth: ['飞书需重新连接', 'Reconnect Feishu', 'Feishu の再接続が必要'], notes_cloud_error: ['飞书同步失败', 'Feishu sync failed', 'Feishu 同期失敗'], notes_cloud_paused: ['飞书自动同步已暂停', 'Feishu auto-sync paused', 'Feishu 自動同期停止中'],
     notes_sync_now: ['立即同步', 'Sync now', '今すぐ同期'], notes_open_cloud: ['打开当天飞书文档', 'Open this day in Feishu', 'この日の Feishu 文書を開く'],
     notes_no_cloud: ['当天还没有飞书文档；有实际内容并同步后才会创建。', 'No document for this day yet. Sync actual notes to create one.', 'この日の文書はまだありません。内容を同期すると作成されます。'],
-    notes_search: ['搜索本机便签正文…', 'Search this device’s notes…', 'この端末のメモを検索…'], notes_open_date: ['查看日期', 'Open date', '日付を開く'],
+    notes_search: ['搜索本机便签正文…', 'Search this device’s notes…', 'この端末のメモを検索…'], notes_open_date: ['查看日期', 'Choose date', '日付を選ぶ'],
+    notes_calendar_previous: ['上个月', 'Previous month', '前の月'], notes_calendar_next: ['下个月', 'Next month', '次の月'],
+    notes_calendar_today: ['今天', 'Today', '今日'], notes_calendar: ['选择历史日期', 'Choose a history date', '履歴の日付を選択'],
     notes_search_results: ['查找结果', 'Search results', '検索結果'], notes_no_results: ['没有找到记录。', 'No notes found.', 'メモがありません。'],
     notes_results_limited: ['显示最近 150 条，请输入关键词或按日期查找更早记录。', 'Showing the latest 150 notes. Search or choose a date to find older notes.', '最新 150 件を表示。古いメモは検索語か日付で絞り込んでください。'],
     notes_device_name: ['设备名称', 'Device name', '端末名'], notes_default_section: ['默认分区', 'Default section', '既定の分類'],
@@ -60,7 +68,19 @@
     notes_file_unsupported: ['浏览器不支持自动目录保存 · 可手动导出', 'Automatic folder saving unavailable · export manually', 'フォルダー自動保存は未対応 · 手動保存できます'],
     notes_local_conflict: ['草稿已保留 · 请另存冲突记录', 'Draft preserved · save conflicting note separately', '下書き保持中 · 競合メモを別に保存してください'],
     notes_need_retired: ['请先确认原设备已停用，再接管记录。', 'Confirm that the old device is retired before takeover.', '引継ぎ前に旧端末の利用停止を確認してください。'],
-    notes_type: ['记录类型', 'Note type', 'メモの種類'], notes_body: ['记录正文', 'Note text', 'メモの本文']
+    notes_type: ['记录类型', 'Note type', 'メモの種類'], notes_body: ['记录正文', 'Note text', 'メモの本文'],
+    notes_pin_record: ['钉到屏幕', 'Pin on screen', '画面に固定'], notes_unpin_record: ['取消钉住', 'Unpin from screen', '画面固定を解除'],
+    notes_pin_title: ['置顶便签板', 'Pinned notes', '固定したメモ'], notes_pin_close: ['收起浮窗', 'Close floating panel', 'フローティングパネルを閉じる'],
+    notes_pin_empty: ['点击记录旁的图钉，将内容固定在这里。', 'Pin a note from the side panel to keep it here.', 'サイドパネルのピンを押すと、ここに表示されます。'],
+    notes_pin_hint: ['关闭浮窗不会删除记录；从对应日期的便签中仍可找回。拖动窗口标题栏可移动，拖动窗口边缘可调整大小。', 'Closing this panel never deletes notes. Drag the title bar to move it and the window edge to resize.', '閉じてもメモは削除されません。タイトルバーで移動し、ウィンドウ端でサイズを変更できます。'],
+    notes_pin_return: ['回到这条记录', 'Return to note', 'メモに戻る'],
+    notes_pin_count_one: ['{count} 条置顶记录', '{count} pinned note', '固定中 {count} 件'],
+    notes_pin_count_many: ['{count} 条置顶记录', '{count} pinned notes', '固定中 {count} 件'],
+    notes_pin_unsupported: ['当前浏览器暂不支持置顶便签；请更新 Chrome 或 Edge 后重试。', 'Floating notes are not supported in this browser. Update Chrome or Edge and try again.', 'このブラウザーはフローティングメモに未対応です。Chrome または Edge を更新してください。'],
+    notes_pin_saving: ['正在保存…', 'Saving…', '保存中…'], notes_pin_saved: ['已保存', 'Saved', '保存済み'],
+    notes_pin_draft: ['未提交修改 · 仅本机草稿', 'Unsubmitted edit · local draft only', '未送信の変更 · この端末の下書き'],
+    notes_pin_save_error: ['保存失败 · 请检查下方便签面板', 'Could not save · check the notes panel', '保存できません · メモパネルを確認してください'],
+    notes_pin_reload: ['载入最新版本', 'Load latest version', '最新の内容を読み込む'], notes_conflict_short: ['发现其他页面修改', 'Changed elsewhere', '別の画面で変更されました']
   };
   if (typeof UI_TEXT !== 'undefined') {
     for (const [key, values] of Object.entries(words)) for (const [i, lang] of ['zh', 'en', 'ja'].entries()) UI_TEXT[lang][key] = values[i];
@@ -73,7 +93,8 @@
     if (action) node.addEventListener('click', () => { try { Promise.resolve(action()).catch(showError); } catch (error) { showError(error); } });
     return node;
   }
-  let root, panel, entry, content, footer, notice, settingsView, historyView, heading, dateInput, todayButton, pinButton, editButton, midnight;
+  let root, panel, entry, closeRail, content, footer, notice, settingsView, historyView, heading, todayButton, pinButton, editButton, midnight;
+  let calendarPopover, calendarGrid, calendarMonthLabel, calendarTrigger, calendarMonth = '', calendarDatesWithNotes = new Set();
   let settings = {}, device = {}, date = '', currentToday = '', pageMode = 'day', historyEditing = false, dayStartedToday = true, opened = false, importForeign = false;
   let sections = {}, rowStates = new Map(), renderSerial = 0, statusSerial = 0, refreshTimer, latestDeleted = null, statusError = '', localError = '', saveBusy = 0;
   const store = () => globalThis.NotesStore;
@@ -87,14 +108,16 @@
   function refreshTranslations() {
     root.querySelectorAll('[data-notes-i18n]').forEach(node => { node.textContent = tr(node.dataset.notesI18n); });
     root.querySelectorAll('[data-notes-placeholder]').forEach(node => { node.placeholder = tr(node.dataset.notesPlaceholder); });
+    root.querySelectorAll('[data-notes-aria]').forEach(node => { node.setAttribute('aria-label', tr(node.dataset.notesAria)); node.title = tr(node.dataset.notesAria); });
     entry.setAttribute('aria-label', tr('notes_entry')); panel.setAttribute('aria-label', tr('notes_title'));
-    updateHeader(); scheduleRefresh(); updateStatus();
+    updateHeader(); if (calendarPopover && !calendarPopover.hidden) renderCalendar().catch(showError); scheduleRefresh(); updateStatus();
   }
   async function init() {
     if (!store() || !globalThis.NotesCore || !globalThis.indexedDB) return;
     date = currentToday = today(); build();
     const initial = await store().init(); settings = initial.settings || await store().getSettings(); device = initial.device || await store().getDevice();
     date = currentToday = today(); await store().rollover?.(currentToday);
+    await globalThis.NotesPinboard?.init({ translate: tr, onError: showError, onReturn: returnToPinnedNote });
     store().subscribe(event => { if (event?.kind === 'settings' || event?.kind === 'device' || event?.kind === 'restore') Promise.all([store().getSettings(), store().getDevice()]).then(([nextSettings, nextDevice]) => { settings = nextSettings; device = nextDevice; updateHeader(); }).catch(showError); scheduleRefresh(); updateStatus(); });
     document.addEventListener('notes:status', updateStatus);
     new MutationObserver(refreshTranslations).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
@@ -106,11 +129,12 @@
   function build() {
     root = el('div', 'notes-root'); root.id = 'notesRoot';
     entry = button('notes_entry', 'notes-entry', () => setOpen(true)); entry.id = 'notesToggle'; entry.setAttribute('aria-controls', 'notesPanel'); entry.setAttribute('aria-expanded', 'false');
+    closeRail = button('notes_close', 'notes-entry notes-close-rail', closePanel); closeRail.id = 'notesCloseRail'; closeRail.hidden = true; closeRail.setAttribute('aria-controls', 'notesPanel'); closeRail.setAttribute('aria-expanded', 'true');
     panel = el('aside', 'notes-panel'); panel.id = 'notesPanel'; panel.hidden = true; panel.setAttribute('aria-label', tr('notes_title'));
     const header = el('div', 'notes-header'); const titleLine = el('div', 'notes-title-line');
     titleLine.append(translated('span', 'notes-kicker', 'notes_title'));
     pinButton = button('notes_pin', 'notes-icon-button notes-pin', async () => { settings = await store().updateSettings({ pinned: !settings.pinned }); updateHeader(); }); pinButton.setAttribute('aria-pressed', 'false');
-    const close = button('notes_close', 'notes-icon-button notes-collapse', () => setOpen(false)); titleLine.append(pinButton, close);
+    titleLine.append(pinButton);
     heading = el('h2', 'notes-date'); const sub = translated('p', 'notes-subtitle', 'notes_subtitle');
     const nav = el('nav', 'notes-nav'); nav.setAttribute('aria-label', tr('notes_title'));
     todayButton = button('notes_today', 'notes-button', () => openDay(today()));
@@ -121,21 +145,37 @@
     notice = el('div', 'notes-notice'); notice.hidden = true; notice.setAttribute('role', 'status');
     content = el('div', 'notes-content'); content.id = 'notesContent';
     footer = el('footer', 'notes-footer'); footer.setAttribute('aria-live', 'polite');
-    panel.append(header, midnight, notice, content, footer); root.append(entry, panel); document.body.append(root);
+    panel.append(header, midnight, notice, content, footer); root.append(entry, closeRail, panel); document.body.append(root);
     panel.addEventListener('keydown', event => {
-      if (event.key === 'Escape') { event.stopPropagation(); event.preventDefault(); setOpen(false); }
+      if (event.key === 'Escape') { event.stopPropagation(); event.preventDefault(); closePanel(); }
+    });
+    document.addEventListener('pointerdown', event => {
+      if (opened && !settings.pinned && !root.contains(event.target)) closePanel(false);
+      if (calendarPopover && !calendarPopover.hidden && !calendarPopover.contains(event.target) && event.target !== calendarTrigger) closeCalendar();
     });
     refreshTranslations();
   }
   function setOpen(value, focus = true) {
-    opened = value; panel.hidden = !value; entry.hidden = value; entry.setAttribute('aria-expanded', String(value));
+    opened = value; panel.hidden = !value; entry.hidden = value; closeRail.hidden = !value;
+    entry.setAttribute('aria-expanded', String(value)); closeRail.setAttribute('aria-expanded', String(value));
     root.classList.toggle('notes-is-open', value);
     if (value) { checkDay(); if (focus) panel.querySelector('button')?.focus({ preventScroll: true }); }
     else if (focus) entry.focus({ preventScroll: true });
   }
+  async function closePanel(focus = true) {
+    try { await flushDrafts(); setOpen(false, focus); }
+    catch (error) { showError(error); }
+  }
   function updateHeader() {
     if (!heading) return;
-    heading.textContent = new Intl.DateTimeFormat(document.documentElement.lang || 'zh-CN', { month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
+    const formatter = new Intl.DateTimeFormat(document.documentElement.lang || 'zh-CN', { month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' });
+    const instant = new Date(`${date}T12:00:00Z`);
+    heading.replaceChildren(...formatter.formatToParts(instant).map(part => {
+      const node = el('span', `notes-date-part notes-date-${part.type}`, part.value);
+      if (['year', 'month', 'day'].includes(part.type)) node.classList.add('notes-date-value');
+      return node;
+    }));
+    heading.setAttribute('aria-label', formatter.format(instant));
     heading.title = date; todayButton.disabled = date === today() && pageMode === 'day';
     pinButton.textContent = tr(settings.pinned ? 'notes_unpin' : 'notes_pin'); pinButton.setAttribute('aria-pressed', String(Boolean(settings.pinned)));
   }
@@ -149,14 +189,30 @@
   }
   function scheduleRefresh() { clearTimeout(refreshTimer); refreshTimer = setTimeout(() => { if (pageMode === 'day') renderDay().catch(showError); else updateStatus(); }, 90); }
   async function flushDrafts() {
-    for (const state of rowStates.values()) { clearTimeout(state.timer); if (state.composing) continue; if (state.dirty) await saveRow(state); }
-    for (const section of ['work', 'personal']) { const draft = sections[section]?.draft; if (draft) { clearTimeout(draft.timer); await saveComposer(draft); } }
-    if (Array.from(rowStates.values()).some(state => state.dirty || state.composing) || ['work', 'personal'].some(section => sections[section]?.draft?.dirty || sections[section]?.draft?.composing)) throw new Error(tr('notes_local_conflict'));
+    for (const state of rowStates.values()) { clearTimeout(state.timer); if (!state.composing && state.dirty) await persistRowDraft(state); }
+    for (const section of ['work', 'personal']) { const draft = sections[section]?.draft; if (draft) { clearTimeout(draft.timer); if (!draft.composing) await persistComposerDraft(draft); } }
+    if (Array.from(rowStates.values()).some(state => state.composing) || ['work', 'personal'].some(section => sections[section]?.draft?.composing)) throw new Error(tr('notes_composition_wait'));
   }
   async function openDay(nextDate) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(nextDate)) return;
-    await flushDrafts(); date = nextDate; pageMode = 'day'; historyEditing = false; dayStartedToday = nextDate === today(); sections = {}; rowStates.clear(); content.replaceChildren(); notice.hidden = true;
+    await flushDrafts(); closeCalendar(); calendarPopover = null; calendarGrid = null; calendarMonthLabel = null; calendarTrigger = null;
+    date = nextDate; pageMode = 'day'; historyEditing = false; dayStartedToday = nextDate === today(); sections = {}; rowStates.clear(); content.replaceChildren(); notice.hidden = true;
     midnight.hidden = date === today(); await renderDay();
+  }
+  async function returnToPinnedNote(targetDate, id) {
+    setOpen(true, false);
+    if (pageMode !== 'day' || date !== targetDate) await openDay(targetDate);
+    else await renderDay();
+    const state = rowStates.get(id);
+    if (state && !state.dirty) {
+      state.restored = false; state.restoring = null; state.textarea.disabled = true;
+      await restoreRowDraft(state, state.note); renderRow(state, state.note);
+    }
+    setOpen(true, false);
+    requestAnimationFrame(() => {
+      state?.node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      state?.textarea.focus({ preventScroll: true });
+    });
   }
   function ensureDayStructure() {
     if (sections.work) return;
@@ -170,119 +226,236 @@
       const summaryNode = el('summary', 'notes-section-heading'); summaryNode.append(translated('span', '', `notes_${section}`));
       const count = el('span', 'notes-section-count'); summaryNode.append(count);
       const list = el('div', 'notes-list'); const empty = translated('p', 'notes-empty', 'notes_empty'); list.append(empty);
-      const composer = el('form', 'notes-composer'); const textarea = el('textarea', 'notes-new-text'); textarea.rows = 3; textarea.dataset.notesPlaceholder = `notes_placeholder_${section}`; textarea.placeholder = tr(`notes_placeholder_${section}`); textarea.setAttribute('aria-label', tr(`notes_${section}`)); textarea.maxLength = NotesCore.LIMITS.text;
-      const tools = el('div', 'notes-composer-tools'); const type = el('select', 'notes-type'); type.setAttribute('aria-label', tr('notes_type'));
-      for (const kind of ['text', 'task']) { const option = translated('option', '', `notes_${kind}`); option.value = kind; type.append(option); }
-      const add = button('notes_add', 'notes-button notes-primary'); add.type = 'submit'; tools.append(type, add); composer.append(textarea, tools);
+      const composer = el('form', 'notes-composer'); const hint = translated('p', 'notes-composer-hint', 'notes_draft_hint'); const textarea = el('textarea', 'notes-new-text'); textarea.rows = 3; textarea.dataset.notesPlaceholder = `notes_placeholder_${section}`; textarea.placeholder = tr(`notes_placeholder_${section}`); textarea.setAttribute('aria-label', tr(`notes_${section}`)); textarea.maxLength = NotesCore.LIMITS.text;
+      const tools = el('div', 'notes-composer-tools'); const type = el('input', 'notes-type'); type.type = 'hidden'; type.value = 'text'; type.setAttribute('aria-label', tr('notes_type'));
+      const typeButtons = el('div', 'notes-type-buttons'); typeButtons.setAttribute('role', 'radiogroup'); typeButtons.setAttribute('aria-label', tr('notes_type'));
+      const typeChoices = {};
+      for (const kind of ['text', 'task']) {
+        const choice = el('button', 'notes-type-choice'); choice.type = 'button'; choice.setAttribute('role', 'radio');
+        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); icon.setAttribute('viewBox', '0 0 16 16'); icon.setAttribute('aria-hidden', 'true'); icon.classList.add('notes-type-icon');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', kind === 'task' ? 'M3 2.5h10v11H3z M5.2 8l1.7 1.7L10.8 5.8' : 'M3 2.5h10v11H3z M5.5 5.5h5 M5.5 8h5 M5.5 10.5h3'); icon.append(path);
+        const label = translated('span', 'notes-type-label', `notes_${kind}`); choice.append(icon, label); choice.setAttribute('aria-checked', String(kind === 'text')); choice.tabIndex = kind === 'text' ? 0 : -1;
+        choice.addEventListener('click', () => { setComposerType(draft, kind); choice.focus({ preventScroll: true }); });
+        choice.addEventListener('keydown', event => {
+          if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+          event.preventDefault(); const next = kind === 'text' ? 'task' : 'text'; setComposerType(draft, next); typeChoices[next].focus({ preventScroll: true });
+        });
+        typeChoices[kind] = choice; typeButtons.append(choice);
+      }
+      const add = button('notes_add', 'notes-button notes-primary'); add.type = 'submit'; tools.append(type, typeButtons, add);
       let submitting = false;
-      const draft = { textarea, type, section, date, note: null, dirty: false, composing: false, saving: false, generation: 0, timer: null, conflict: false };
+      const draft = { textarea, type, typeButtons: typeChoices, section, date, dirty: false, composing: false, generation: 0,
+        id: crypto.randomUUID(), storageKey: store().composerDraftKey(date, section), persistedGeneration: 0, scratchSaving: null, restoring: null, timer: null };
       textarea.addEventListener('compositionstart', () => { draft.composing = true; clearTimeout(draft.timer); });
       textarea.addEventListener('compositionend', () => { draft.composing = false; queueComposer(draft); });
-      textarea.addEventListener('input', () => { draft.dirty = true; draft.generation++; if (!draft.composing) queueComposer(draft); updateStatus(); });
-      textarea.addEventListener('blur', () => { if (!draft.composing) saveComposer(draft).catch(showError); });
-      type.addEventListener('change', () => { if (textarea.value.trim()) { draft.dirty = true; draft.generation++; queueComposer(draft); } });
+      textarea.addEventListener('input', () => { draft.dirty = Boolean(textarea.value.trim()); draft.generation++; if (!draft.composing) queueComposer(draft); updateStatus(); });
+      textarea.addEventListener('blur', () => { if (!draft.composing) persistComposerDraft(draft).catch(showError); });
       composer.addEventListener('submit', async event => {
         event.preventDefault(); if (draft.composing || submitting || !textarea.value.trim()) return;
-        submitting = true; add.disabled = true; const generation = draft.generation;
-        try { await saveComposer(draft); if (draft.dirty) return; if (generation === draft.generation) { draft.note = null; textarea.value = ''; } statusError = ''; await renderDay(); textarea.focus({ preventScroll: true }); }
-        catch (error) { showError(error); } finally { submitting = false; add.disabled = false; updateStatus(); }
+        submitting = true; add.disabled = true; textarea.readOnly = true; Object.values(draft.typeButtons).forEach(choice => { choice.disabled = true; });
+        try { await commitComposer(draft); }
+        catch (error) { showError(error); }
+        finally { submitting = false; textarea.readOnly = false; Object.values(draft.typeButtons).forEach(choice => { choice.disabled = false; }); add.disabled = false; updateStatus(); }
       });
       textarea.addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !event.isComposing) { event.preventDefault(); composer.requestSubmit(); } });
-      details.append(summaryNode, list, composer); content.append(details); sections[section] = { details, list, count, composer, empty, draft };
+      composer.append(hint, textarea, tools); details.append(summaryNode, list, composer); content.append(details); sections[section] = { details, list, count, composer, empty, draft };
+      setComposerType(draft, 'text', false);
+    }
+  }
+  async function restoreComposerDraft(draft) {
+    if (!draft.restoring) draft.restoring = (async () => {
+      const generation = draft.generation;
+      const saved = await store().getMeta(draft.storageKey);
+      if (saved?.text && generation === 0 && !draft.textarea.value) {
+        draft.id = saved.id || crypto.randomUUID(); draft.textarea.value = saved.text; draft.dirty = true;
+        draft.generation = 1; draft.persistedGeneration = 1; setComposerType(draft, saved.type || 'text', false);
+      }
+    })();
+    await draft.restoring;
+  }
+  function queueComposer(draft) { clearTimeout(draft.timer); draft.timer = setTimeout(() => persistComposerDraft(draft).catch(showError), 350); }
+  async function persistComposerDraft(draft) {
+    if (!draft || draft.composing) return;
+    if (draft.scratchSaving) { await draft.scratchSaving; if (draft.persistedGeneration !== draft.generation) return persistComposerDraft(draft); return; }
+    if (draft.persistedGeneration === draft.generation) return;
+    const generation = draft.generation, text = draft.textarea.value;
+    saveBusy++; updateStatus();
+    const saving = (async () => {
+      try {
+        if (text.trim()) await store().setMeta(draft.storageKey, { id: draft.id, date: draft.date, section: draft.section, type: draft.type.value, text, updatedAt: new Date().toISOString() });
+        else await store().deleteMeta(draft.storageKey);
+        if (draft.generation === generation) { draft.persistedGeneration = generation; localError = ''; }
+      } catch (error) { localError = error.message || String(error); throw error; }
+      finally { saveBusy--; updateStatus(); }
+    })();
+    draft.scratchSaving = saving;
+    try { await saving; }
+    finally { if (draft.scratchSaving === saving) draft.scratchSaving = null; updateStatus(); }
+    if (draft.persistedGeneration !== draft.generation && !draft.composing) queueComposer(draft);
+  }
+  async function commitComposer(draft) {
+    clearTimeout(draft.timer);
+    const text = draft.textarea.value, type = draft.type.value;
+    if (!text.trim()) return;
+    await persistComposerDraft(draft);
+    await store().create({ id: draft.id, date: draft.date, section: draft.section, type, text, clearDraftKey: draft.storageKey });
+    draft.textarea.value = ''; draft.dirty = false; draft.id = crypto.randomUUID(); draft.generation++; draft.persistedGeneration = draft.generation;
+    setComposerType(draft, 'text', false); localError = ''; statusError = '';
+    await renderDay(); draft.textarea.focus({ preventScroll: true });
+  }
+  function setComposerType(draft, kind, persist = true) {
+    if (!['text', 'task'].includes(kind)) return;
+    const changed = draft.type.value !== kind;
+    draft.type.value = kind;
+    for (const [value, choice] of Object.entries(draft.typeButtons || {})) {
+      const selected = value === kind;
+      choice.setAttribute('aria-checked', String(selected)); choice.tabIndex = selected ? 0 : -1;
+    }
+    if (changed && persist && draft.textarea.value.trim()) {
+      draft.dirty = true; draft.generation++; queueComposer(draft); updateStatus();
     }
   }
   async function renderDay() {
     if (pageMode !== 'day') return;
     const request = ++renderSerial; const pageDate = date;
     const entries = await store().list({ date, includeForeign: importForeign }); if (request !== renderSerial || pageMode !== 'day' || pageDate !== date) return;
-    ensureDayStructure(); updateHeader(); sections.mode.hidden = date === today() || dayStartedToday; editButton.textContent = tr(historyEditing ? 'notes_finish_edit' : 'notes_edit_history');
+    ensureDayStructure();
+    for (const name of ['work', 'personal']) await restoreComposerDraft(sections[name].draft);
+    updateHeader(); sections.mode.hidden = date === today() || dayStartedToday; editButton.textContent = tr(historyEditing ? 'notes_finish_edit' : 'notes_edit_history');
     const validIds = new Set(entries.map(note => note.id));
     for (const [id, state] of rowStates) if (!validIds.has(id) && !state.dirty && !state.saving) { state.node.remove(); rowStates.delete(id); }
     for (const name of ['work', 'personal']) {
-      const part = sections[name], selected = entries.filter(note => note.section === name && note.id !== part.draft.note?.id);
-      if (part.draft.note && !part.draft.saving) {
-        const draft = part.draft, storedDraft = entries.find(note => note.id === draft.note.id);
-        if (storedDraft && storedDraft.revision !== draft.note.revision) {
-          if (draft.dirty || draft.composing || document.activeElement === draft.textarea) composerConflict(draft);
-          else { draft.note = storedDraft; draft.textarea.value = storedDraft.text; draft.type.value = storedDraft.type; }
-        }
-      }
+      const part = sections[name], selected = entries.filter(note => note.section === name);
       part.count.textContent = String(selected.length); part.empty.hidden = selected.length > 0;
       part.composer.hidden = date !== today() && !historyEditing && !dayStartedToday;
       for (const note of selected) {
         let state = rowStates.get(note.id); if (!state) { state = createRow(note); rowStates.set(note.id, state); part.list.append(state.node); }
+        await restoreRowDraft(state, note);
         renderRow(state, note);
       }
     }
     await renderYesterday(); updateStatus();
   }
-  function queueComposer(draft) { clearTimeout(draft.timer); draft.timer = setTimeout(() => saveComposer(draft).catch(showError), 350); }
-  function composerConflict(draft) {
-    if (draft.conflict) return; draft.conflict = true;
-    inform(tr('notes_remote_change'), button('notes_save_copy', 'notes-button', async () => { draft.note = null; draft.conflict = false; draft.dirty = true; draft.generation++; await saveComposer(draft); await renderDay(); }));
-  }
-  async function saveComposer(draft) {
-    if (!draft.dirty || draft.composing || draft.conflict) return;
-    if (draft.saving) { await draft.saving; if (draft.dirty) return saveComposer(draft); return; }
-    if (!draft.note && !draft.textarea.value.trim()) { draft.dirty = false; updateStatus(); return; }
-    const generation = draft.generation, text = draft.textarea.value, type = draft.type.value; saveBusy++; updateStatus();
-    draft.saving = (async () => {
-      try {
-        draft.note = draft.note ? await store().update(draft.note.id, { text, type }, draft.note.revision) : await store().create({ date: draft.date, section: draft.section, type, text });
-        if (draft.generation === generation) draft.dirty = false; localError = '';
-      } catch (error) { if (error.code === 'CONFLICT') composerConflict(draft); else { localError = error.message || String(error); showError(error); } }
-      finally { saveBusy--; updateStatus(); }
-    })();
-    await draft.saving; draft.saving = false; if (draft.dirty && !draft.conflict && !localError) queueComposer(draft);
-  }
   function createRow(note) {
     const node = el('article', 'notes-item'); const head = el('div', 'notes-item-top');
     const done = el('input', 'notes-check'); done.type = 'checkbox'; done.setAttribute('aria-label', tr('notes_complete'));
+    const pin = globalThis.NotesPinboard.createToggleButton(note.id, showError);
     const time = el('time', 'notes-item-time'); const remove = button('notes_delete', 'notes-item-delete', async () => {
-      const state = rowStates.get(note.id); await saveRow(state); if (state.conflict) return;
-      await store().softDelete(note.id, state.note.revision); latestDeleted = note.id; state.dirty = false; state.node.remove(); rowStates.delete(note.id);
+      const state = rowStates.get(note.id);
+      if (state.dirty && !window.confirm(tr('notes_delete_unsaved_confirm'))) return;
+      clearTimeout(state.timer);
+      await store().softDelete(note.id, state.note.revision, { clearDraftKey: state.draftKey }); latestDeleted = note.id; state.dirty = false; state.node.remove(); rowStates.delete(note.id);
       inform(tr('notes_deleted'), button('notes_undo', 'notes-button', async () => { if (latestDeleted) { await store().undoDelete(latestDeleted); latestDeleted = null; notice.hidden = true; await renderDay(); } })); await renderDay();
     });
-    head.append(done, time, remove); const textarea = el('textarea', 'notes-item-text'); textarea.rows = 2; textarea.maxLength = NotesCore.LIMITS.text; textarea.setAttribute('aria-label', tr('notes_body'));
+    head.append(done, time, pin, remove); const textarea = el('textarea', 'notes-item-text'); textarea.rows = 2; textarea.maxLength = NotesCore.LIMITS.text; textarea.setAttribute('aria-label', tr('notes_body')); textarea.disabled = true;
     const meta = el('div', 'notes-item-meta'); const actions = el('div', 'notes-item-actions');
-    const carry = button('notes_carry', 'notes-button', async () => { await store().carry(note.id, today()); await renderDay(); }); actions.append(carry);
+    const carry = button('notes_carry', 'notes-button', async () => { const state = rowStates.get(note.id); if (state.dirty) { inform(tr('notes_save_before_carry')); return; } await store().carry(note.id, today()); await renderDay(); }); actions.append(carry);
+    const editActions = el('div', 'notes-edit-actions'); editActions.hidden = true;
+    const saveEdit = button('notes_save_changes', 'notes-button notes-primary'); const discardEdit = button('notes_discard_changes', 'notes-button');
+    editActions.append(saveEdit, discardEdit);
     const conflict = el('div', 'notes-conflict'); conflict.hidden = true; conflict.append(translated('p', '', 'notes_remote_change'));
     const copy = button('notes_save_copy', 'notes-button', async () => {
-      const state = rowStates.get(note.id); await store().create({ date: state.note.date, section: state.note.section, type: state.note.type, text: textarea.value });
+      const state = rowStates.get(note.id); await store().create({ date: state.note.date, section: state.note.section, type: state.note.type, text: textarea.value, clearDraftKey: state.draftKey });
       state.dirty = false; state.conflict = false; conflict.hidden = true; const current = await store().getEntry(note.id); if (current) { state.note = current; textarea.value = current.text; } await renderDay();
     }); conflict.append(copy); node.append(head, textarea, meta, actions, conflict);
-    const state = { node, done, time, remove, textarea, meta, carry, actions, conflictBox: conflict, note, dirty: false, saving: false, composing: false, generation: 0, timer: null, conflict: false };
+    node.insertBefore(editActions, actions);
+    const state = { node, done, time, pin, remove, textarea, meta, carry, actions, editActions, saveEdit, discardEdit, conflictBox: conflict, note, dirty: false, saving: false, completionSaving: false, composing: false, generation: 0, persistedGeneration: 0, timer: null, scratchSaving: null, conflict: false, restored: false, restoring: null, draftKey: store().entryDraftKey(note.id, 'panel') };
+    saveEdit.addEventListener('click', () => saveRow(state).catch(showError));
+    discardEdit.addEventListener('click', () => discardRowDraft(state).catch(showError));
     textarea.addEventListener('compositionstart', () => { state.composing = true; clearTimeout(state.timer); });
-    textarea.addEventListener('compositionend', () => { state.composing = false; queueSave(state); });
-    textarea.addEventListener('input', () => { state.dirty = true; state.generation++; resize(textarea); if (!state.composing) queueSave(state); updateStatus(); });
-    textarea.addEventListener('blur', () => { if (!state.composing && state.dirty) saveRow(state).catch(showError); });
-    done.addEventListener('change', async () => { state.dirty = true; state.generation++; await saveRow(state); });
+    textarea.addEventListener('compositionend', () => { state.composing = false; queueRowDraft(state); renderRow(state, state.note); updateStatus(); });
+    textarea.addEventListener('input', () => { state.dirty = textarea.value !== state.note.text; state.generation++; resize(textarea); if (!state.composing) queueRowDraft(state); renderRow(state, state.note); updateStatus(); });
+    textarea.addEventListener('blur', () => { if (!state.composing && state.dirty) persistRowDraft(state).catch(showError); });
+    done.addEventListener('change', () => saveCompletion(state).catch(showError));
     return state;
   }
+  async function restoreRowDraft(state, note) {
+    if (!state.restoring) state.restoring = (async () => {
+      try {
+        const saved = await store().getMeta(state.draftKey);
+        if (saved && typeof saved.text === 'string' && saved.text !== note.text) {
+          state.textarea.value = saved.text; state.dirty = true; state.generation = 1; state.persistedGeneration = 1; resize(state.textarea);
+          if (saved.baseRevision != null && saved.baseRevision !== note.revision) { state.conflict = true; state.latest = note; state.conflictBox.hidden = false; }
+        } else if (saved) await store().deleteMeta(state.draftKey);
+      } catch (error) { showError(error); }
+      finally { state.restored = true; state.textarea.disabled = false; }
+    })();
+    await state.restoring;
+  }
   function resize(textarea) { if (!textarea.isConnected) return; textarea.style.height = 'auto'; textarea.style.height = `${Math.min(360, Math.max(45, textarea.scrollHeight))}px`; }
-  function queueSave(state) { clearTimeout(state.timer); if (state.conflict) return; state.timer = setTimeout(() => saveRow(state).catch(showError), 260); }
+  function queueRowDraft(state) { clearTimeout(state.timer); if (state.conflict) return; state.timer = setTimeout(() => persistRowDraft(state).catch(showError), 350); }
+  async function persistRowDraft(state, force = false) {
+    if (!state || state.composing) return;
+    if (state.scratchSaving) { await state.scratchSaving; if (force || state.persistedGeneration !== state.generation) return persistRowDraft(state, force); return; }
+    if (!force && state.persistedGeneration === state.generation) return;
+    const generation = state.generation, text = state.textarea.value;
+    saveBusy++; updateStatus();
+    const saving = (async () => {
+      try {
+        if (text !== state.note.text) await store().setMeta(state.draftKey, { text, baseRevision: state.note.revision, updatedAt: new Date().toISOString() });
+        else await store().deleteMeta(state.draftKey);
+        if (state.generation === generation) { state.persistedGeneration = generation; localError = ''; }
+      } catch (error) { localError = error.message || String(error); throw error; }
+      finally { saveBusy--; updateStatus(); }
+    })();
+    state.scratchSaving = saving;
+    try { await saving; }
+    finally { if (state.scratchSaving === saving) state.scratchSaving = null; updateStatus(); }
+    if (state.persistedGeneration !== state.generation && !state.composing) queueRowDraft(state);
+  }
   async function saveRow(state) {
     if (!state || !state.dirty || state.composing || state.conflict) return;
     if (state.saving) { await state.saving; if (state.dirty) return saveRow(state); return; }
-    const generation = state.generation, text = state.textarea.value, done = state.done.checked; saveBusy++; updateStatus();
+    clearTimeout(state.timer); await persistRowDraft(state);
+    if (!state.dirty || state.conflict) return;
+    const generation = state.generation, text = state.textarea.value; saveBusy++; state.saving = true; updateStatus();
+    state.textarea.readOnly = true;
     state.saving = (async () => {
       try {
-        const updated = await store().update(state.note.id, { text, done }, state.note.revision);
+        const updated = await store().update(state.note.id, { text }, state.note.revision, { clearDraftKey: state.draftKey });
         state.note = updated || await store().getEntry(state.note.id);
-        if (state.generation === generation) state.dirty = false; localError = '';
+        if (state.generation === generation) { state.dirty = false; state.persistedGeneration = generation; }
+        state.conflict = false; state.latest = null; state.conflictBox.hidden = true; localError = '';
       } catch (error) {
         if (error?.code === 'CONFLICT' || error?.name === 'ConflictError') { state.conflict = true; state.conflictBox.hidden = false; if (error.current) state.latest = error.current; }
         else { localError = error.message || String(error); showError(error); }
-      } finally { saveBusy--; updateStatus(); }
+      } finally { saveBusy--; state.saving = false; renderRow(state, state.note); updateStatus(); }
     })();
-    await state.saving; state.saving = false; if (state.dirty && !state.conflict && !localError) queueSave(state);
+    await state.saving;
+  }
+  async function discardRowDraft(state) {
+    clearTimeout(state.timer);
+    const latest = state.latest || await store().getEntry(state.note.id);
+    if (!latest || latest.deleted) return;
+    await store().deleteMeta(state.draftKey);
+    state.note = latest; state.latest = null; state.textarea.value = latest.text; state.done.checked = Boolean(latest.done);
+    state.dirty = false; state.conflict = false; state.conflictBox.hidden = true; state.generation++; state.persistedGeneration = state.generation;
+    resize(state.textarea); renderRow(state, state.note); updateStatus();
+  }
+  async function saveCompletion(state) {
+    if (!state || state.completionSaving || !owns(state.note)) return;
+    clearTimeout(state.timer); if (state.dirty) await persistRowDraft(state);
+    const done = state.done.checked; state.completionSaving = true; state.done.disabled = true; saveBusy++; updateStatus();
+    try {
+      const updated = await store().update(state.note.id, { done }, state.note.revision);
+      state.note = updated; state.done.checked = Boolean(updated.done); state.latest = null; state.conflict = false; state.conflictBox.hidden = true;
+      if (state.dirty) await persistRowDraft(state, true);
+      localError = '';
+    } catch (error) {
+      state.done.checked = Boolean(state.note.done);
+      if (error?.code === 'CONFLICT' || error?.name === 'ConflictError') { state.conflict = true; state.conflictBox.hidden = false; if (error.current) state.latest = error.current; }
+      else { localError = error.message || String(error); showError(error); }
+    } finally { saveBusy--; state.completionSaving = false; renderRow(state, state.note); updateStatus(); }
   }
   function renderRow(state, note) {
     const editable = owns(note) && (date === today() || historyEditing || dayStartedToday);
     // Keep the live editor and its selection untouched during remote notifications.
-    if (!state.dirty && !state.saving && !state.composing && document.activeElement !== state.textarea) { state.note = note; if (state.textarea.value !== note.text) state.textarea.value = note.text; state.done.checked = Boolean(note.done); }
-    else if (note.revision !== state.note.revision && !state.saving && (state.dirty || state.composing)) { state.conflict = true; state.latest = note; state.conflictBox.hidden = false; }
-    state.textarea.readOnly = !editable; state.done.disabled = !editable; state.done.hidden = note.type !== 'task'; state.remove.hidden = !editable;
+    if (!state.dirty && !state.saving && !state.completionSaving && !state.composing && document.activeElement !== state.textarea) { state.note = note; if (state.textarea.value !== note.text) state.textarea.value = note.text; state.done.checked = Boolean(note.done); }
+    else if (note.revision !== state.note.revision && !state.saving && !state.completionSaving && (state.dirty || state.composing)) { state.conflict = true; state.latest = note; state.conflictBox.hidden = false; }
+    state.textarea.disabled = !state.restored; state.textarea.readOnly = !editable || state.saving; state.done.disabled = !editable || state.completionSaving; state.done.hidden = note.type !== 'task'; state.remove.hidden = !editable; state.remove.disabled = state.saving || state.completionSaving;
+    state.saveEdit.hidden = !state.dirty; state.saveEdit.disabled = state.saving || state.composing || state.conflict;
+    state.discardEdit.hidden = !state.dirty; state.editActions.hidden = !state.dirty; state.carry.disabled = state.dirty;
+    state.node.classList.toggle('notes-has-draft', state.dirty);
     state.node.classList.toggle('notes-is-done', Boolean(note.done)); state.carry.hidden = !owns(note) || date === today() || note.type !== 'task' || Boolean(note.done) || Boolean(note.deleted);
     const target = Array.isArray(note.carriedTo) ? note.carriedTo.join(', ') : typeof note.carriedTo === 'object' && note.carriedTo ? Object.keys(note.carriedTo).join(', ') : note.carriedTo;
     const lines = [];
@@ -308,10 +481,11 @@
   function statusLine(key, detail) { const line = el('div', 'notes-status-line', tr(key)); if (detail) line.title = detail; return line; }
   async function updateStatus() {
     if (!footer) return; const request = ++statusSerial; footer.replaceChildren();
-    const dirty = saveBusy || Array.from(rowStates.values()).some(state => state.dirty) || ['work', 'personal'].some(name => sections[name]?.draft?.dirty);
+    const scratchPending = saveBusy || Array.from(rowStates.values()).some(state => Boolean(state.scratchSaving)) || ['work', 'personal'].some(name => Boolean(sections[name]?.draft?.scratchSaving));
+    const unsubmitted = Array.from(rowStates.values()).some(state => state.dirty) || ['work', 'personal'].some(name => Boolean(sections[name]?.draft?.textarea.value.trim()));
     const conflict = Array.from(rowStates.values()).some(state => state.conflict) || ['work', 'personal'].some(name => sections[name]?.draft?.conflict);
-    footer.append(statusLine(localError ? 'notes_local_error' : conflict ? 'notes_local_conflict' : dirty ? 'notes_saving' : 'notes_local_saved', localError));
-    if (localError || dirty && !saveBusy && !conflict) footer.append(button('notes_retry', 'notes-status-action', flushDrafts));
+    footer.append(statusLine(localError ? 'notes_local_error' : conflict ? 'notes_local_conflict' : scratchPending ? 'notes_saving' : unsubmitted ? 'notes_draft_only' : 'notes_local_saved', localError));
+    if (localError) footer.append(button('notes_retry', 'notes-status-action', flushDrafts));
     const results = await Promise.allSettled([globalThis.NotesFiles?.getStatus(date), globalThis.NotesSync?.getStatus(date)]);
     if (request !== statusSerial) return;
     const files = results[0].status === 'fulfilled' ? results[0].value || { state: 'unselected' } : { state: 'error', error: results[0].reason?.message };
@@ -322,9 +496,25 @@
   }
   async function showHistory() {
     await flushDrafts(); pageMode = 'history'; sections = {}; rowStates.clear(); content.replaceChildren(); updateHeader();
-    historyView = el('div', 'notes-history'); const form = el('form', 'notes-history-date');
-    dateInput = el('input', 'notes-input'); dateInput.type = 'date'; dateInput.value = date; dateInput.setAttribute('aria-label', tr('notes_open_date'));
-    const go = button('notes_open_date'); go.type = 'submit'; form.append(dateInput, go); form.addEventListener('submit', event => { event.preventDefault(); openDay(dateInput.value).catch(showError); });
+    historyView = el('div', 'notes-history'); calendarMonth = date.slice(0, 7);
+    const dateTools = el('div', 'notes-history-date');
+    calendarTrigger = button('notes_open_date', 'notes-button notes-calendar-trigger', () => {
+      const show = calendarPopover.hidden; calendarPopover.hidden = !show; calendarTrigger.setAttribute('aria-expanded', String(show));
+      if (show) renderCalendar().catch(showError);
+    });
+    calendarTrigger.setAttribute('aria-haspopup', 'dialog'); calendarTrigger.setAttribute('aria-expanded', 'false');
+    calendarPopover = el('div', 'notes-calendar'); calendarPopover.hidden = true; calendarPopover.setAttribute('role', 'dialog'); calendarPopover.setAttribute('aria-label', tr('notes_calendar'));
+    const calendarHeader = el('div', 'notes-calendar-header');
+    const previous = el('button', 'notes-calendar-nav', '‹'); previous.type = 'button'; previous.dataset.notesAria = 'notes_calendar_previous';
+    previous.addEventListener('click', () => { calendarMonth = shiftMonth(calendarMonth, -1); renderCalendar().catch(showError); });
+    calendarMonthLabel = el('strong', 'notes-calendar-month');
+    const next = el('button', 'notes-calendar-nav', '›'); next.type = 'button'; next.dataset.notesAria = 'notes_calendar_next';
+    next.addEventListener('click', () => { calendarMonth = shiftMonth(calendarMonth, 1); renderCalendar().catch(showError); });
+    const jumpToday = button('notes_calendar_today', 'notes-calendar-today', () => openDay(today()));
+    calendarHeader.append(previous, calendarMonthLabel, next, jumpToday);
+    const weekdayRow = el('div', 'notes-calendar-weekdays'); calendarGrid = el('div', 'notes-calendar-grid'); calendarGrid.setAttribute('role', 'grid');
+    calendarPopover.append(calendarHeader, weekdayRow, calendarGrid);
+    dateTools.append(calendarTrigger); historyView.append(dateTools, calendarPopover);
     const search = el('input', 'notes-input'); search.type = 'search'; search.dataset.notesPlaceholder = 'notes_search'; search.placeholder = tr('notes_search'); search.setAttribute('aria-label', tr('notes_search'));
     const foreignLabel = el('label', 'notes-setting-check'); const foreign = el('input'); foreign.type = 'checkbox'; foreign.checked = importForeign; foreignLabel.append(foreign, translated('span', '', 'notes_foreign'));
     const results = el('div', 'notes-history-results'); let querySerial = 0;
@@ -335,7 +525,47 @@
       if (ordered.length > 150) results.append(translated('p', 'notes-help', 'notes_results_limited'));
     };
     let searchTimer; search.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => run().catch(showError), 180); }); foreign.addEventListener('change', () => { importForeign = foreign.checked; run().catch(showError); });
-    historyView.append(form, search, foreignLabel, results); content.append(historyView); await run();
+    historyView.append(search, foreignLabel, results); content.append(historyView); await run();
+  }
+  function shiftMonth(value, delta) {
+    const [year, month] = value.split('-').map(Number), moved = new Date(Date.UTC(year, month - 1 + delta, 1));
+    return `${moved.getUTCFullYear()}-${String(moved.getUTCMonth() + 1).padStart(2, '0')}`;
+  }
+  function closeCalendar() {
+    if (calendarPopover) calendarPopover.hidden = true;
+    calendarTrigger?.setAttribute('aria-expanded', 'false');
+  }
+  async function renderCalendar() {
+    if (!calendarPopover || calendarPopover.hidden) return;
+    const locale = document.documentElement.lang || 'zh-CN';
+    const [year, month] = calendarMonth.split('-').map(Number);
+    const first = new Date(Date.UTC(year, month - 1, 1));
+    calendarMonthLabel.textContent = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(first);
+    calendarPopover.setAttribute('aria-label', `${tr('notes_calendar')} · ${calendarMonthLabel.textContent}`);
+    const weekdayRow = calendarPopover.querySelector('.notes-calendar-weekdays'); weekdayRow.replaceChildren();
+    const weekdayFormatter = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+    for (let i = 0; i < 7; i++) {
+      const weekday = new Date(Date.UTC(2026, 0, 5 + i));
+      weekdayRow.append(el('span', 'notes-calendar-weekday', weekdayFormatter.format(weekday)));
+    }
+    const allEntries = await store().list({ includeForeign: importForeign });
+    calendarDatesWithNotes = new Set(allEntries.filter(note => !note.deleted).map(note => note.date));
+    calendarGrid.replaceChildren();
+    const offset = (first.getUTCDay() + 6) % 7;
+    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    for (let blank = 0; blank < offset; blank++) { const spacer = el('span', 'notes-calendar-spacer'); spacer.setAttribute('aria-hidden', 'true'); calendarGrid.append(spacer); }
+    const todayDate = today();
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dayDate = `${calendarMonth}-${String(day).padStart(2, '0')}`;
+      const dayButton = el('button', 'notes-calendar-day', String(day)); dayButton.type = 'button';
+      dayButton.setAttribute('role', 'gridcell'); dayButton.setAttribute('aria-pressed', String(dayDate === date));
+      const formatted = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${dayDate}T12:00:00Z`));
+      dayButton.setAttribute('aria-label', formatted); dayButton.title = formatted;
+      if (dayDate === todayDate) dayButton.classList.add('is-today');
+      if (dayDate === date) dayButton.classList.add('is-selected');
+      if (calendarDatesWithNotes.has(dayDate)) { dayButton.classList.add('has-notes'); dayButton.dataset.hasNotes = 'true'; }
+      dayButton.addEventListener('click', () => openDay(dayDate).catch(showError)); calendarGrid.append(dayButton);
+    }
   }
   function field(parent, key, input) { const label = el('label', 'notes-field'); label.append(translated('span', '', key), input); parent.append(label); return input; }
   function settingSection(key) { const section = el('section', 'notes-setting-section'); section.append(translated('h3', '', key)); return section; }
