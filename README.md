@@ -6,6 +6,18 @@
 
 Tab-Launch&Clear is a no-build, privacy-first Manifest V3 extension derived from [Tab Out](https://github.com/zarazhangrui/tab-out). Everything works completely offline in your browser with no account, server, telemetry, or external font/favicon requests required.
 
+## Interface overview
+
+![Tab-Launch&Clear Dashboard](docs/images/preview-dark.png)
+
+- **Left Floating Tab (`Daily Notes`)**: Opens the slide-out daily notebook drawer with Work/Personal sections, checkable tasks, local draft auto-saving, calendar navigation, and optional local folder or Feishu cloud sync.
+- **Center Canvas (`Workspace Dashboard`)**:
+  - **Top Bar**: Workspace switcher (`All`, `Inbox`, or custom workspaces), real-time clock, Day/Night theme toggles, and Chinese / English / Japanese language switcher.
+  - **Context Status & Park/Resume**: Safe context parking (persisting tab snapshots before closing) and resuming without stealing other workspaces' tabs.
+  - **Unified Recall (`Ctrl/Cmd+K`)**: Rapid search across active tabs, pinned shortcuts, snapshots, and 30-day local browsing history.
+  - **Quick Access & Session Snapshots**: Pinned website groups and reusable named sessions.
+- **Right Side Tab (`History`)**: Expands the last 7 days of browser history by date directly in-place, without opening a separate browser history tab.
+
 ## Core features
 
 ### 1. Workspace & tab context management
